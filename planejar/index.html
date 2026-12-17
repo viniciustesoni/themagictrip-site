@@ -127,6 +127,7 @@ button,input{font:inherit;color:inherit}
 .foot{font-size:.74rem;color:var(--muted);border-top:1px solid var(--line);padding-top:10px}
 
 [hidden]{display:none!important}
+/*__VIDRO__*/
 /* ---------- quadro da viagem ---------- */
 .trip{display:grid;grid-template-columns:minmax(0,1fr) 370px;gap:16px;align-items:start}
 @media (max-width:980px){.trip{grid-template-columns:minmax(0,1fr)}}
@@ -249,6 +250,100 @@ dialog.setup::backdrop{background:rgba(4,20,26,.7)}
   .slider{flex-wrap:wrap}
   .slider .livebtn{flex-basis:100%;justify-content:center;padding:8px}
 }
+
+/* =================== TEMA VIDRO (glassmorphism) =================== */
+:root{--glass:rgba(255,255,255,.075);--glass-2:rgba(255,255,255,.13);--glass-line:rgba(255,255,255,.16);--glass-hi:inset 0 1px 0 rgba(255,255,255,.22);
+  --glass-shadow:0 18px 50px -12px rgba(2,18,24,.55);--blur:blur(22px) saturate(1.5);--r:22px;--ease:cubic-bezier(.2,.8,.2,1)}
+html{background:#06222C}
+body{background:transparent}
+body::before{content:"";position:fixed;inset:-10%;z-index:-2;pointer-events:none;
+  background:radial-gradient(60% 50% at 12% 8%,rgba(51,148,184,.55),transparent 60%),
+    radial-gradient(45% 40% at 92% 18%,rgba(122,58,150,.55),transparent 62%),
+    radial-gradient(50% 45% at 80% 95%,rgba(244,197,66,.22),transparent 60%),
+    radial-gradient(55% 50% at 5% 90%,rgba(207,226,47,.14),transparent 60%),
+    linear-gradient(160deg,#0D4558 0%,#082F3D 55%,#0A2533 100%)}
+body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;opacity:.55;
+  background-image:radial-gradient(1.2px 1.2px at 12% 22%,#fff8,transparent),radial-gradient(1px 1px at 33% 12%,#fff6,transparent),radial-gradient(1.4px 1.4px at 71% 9%,#fff7,transparent),radial-gradient(1px 1px at 86% 34%,#fff5,transparent),radial-gradient(1.2px 1.2px at 52% 28%,#fff5,transparent),radial-gradient(1px 1px at 22% 60%,#fff4,transparent),radial-gradient(1.3px 1.3px at 64% 72%,#fff4,transparent),radial-gradient(1px 1px at 93% 80%,#fff5,transparent)}
+.glass,.tripbar,.ask,.dcol,.catalog,.mapbox,.details,.tabs,.nomap,dialog.setup{background:var(--glass);-webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blur);
+  border:1px solid var(--glass-line);box-shadow:var(--glass-hi),var(--glass-shadow);border-radius:var(--r)}
+.tripbar.ex{background:linear-gradient(110deg,rgba(122,58,150,.45),rgba(255,255,255,.06) 70%)}
+dialog.setup{background:rgba(9,40,52,.72)}
+dialog.setup::backdrop{background:rgba(4,20,26,.45);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+.dcol{border-radius:24px;padding:12px;transition:transform .35s var(--ease),border-color .2s,background .2s}
+.dcol:hover{transform:translateY(-3px);background:var(--glass-2)}
+.dcol.over{border-color:var(--lime);background:rgba(207,226,47,.12)}
+.dcol header b{font-size:1.02rem;letter-spacing:.01em}
+.pslot{border-radius:14px}
+.pslot.set{background:linear-gradient(135deg,#3FA6CB,#2A7EA0);box-shadow:inset 0 1px 0 rgba(255,255,255,.3)}
+.pslot.empty{border-radius:14px;background:rgba(255,255,255,.03)}
+.chips li{border-radius:11px;padding:5px 5px 5px 10px;transition:transform .25s var(--ease)}
+.chips li:hover{transform:translateX(2px)}
+.chips li.ev{background:linear-gradient(135deg,#8A48A8,#6A2F86)}
+.dcol .open{border-radius:14px;background:rgba(4,24,31,.55);transition:background .2s}
+.dcol .open:not(:disabled):hover{background:var(--lime);color:var(--lime-ink)}
+.btn{border-radius:12px;box-shadow:0 6px 18px -6px rgba(207,226,47,.55),inset 0 1px 0 rgba(255,255,255,.45);transition:transform .2s var(--ease),box-shadow .2s}
+.btn:hover{transform:translateY(-1px);box-shadow:0 10px 24px -6px rgba(207,226,47,.6),inset 0 1px 0 rgba(255,255,255,.45)}
+.ghost,.back{border-radius:12px;background:rgba(255,255,255,.05);border-color:var(--glass-line);transition:background .2s}
+.ghost:hover,.back:hover{background:rgba(255,255,255,.12)}
+.search{border-radius:12px;background:rgba(4,24,31,.45);border-color:var(--glass-line)}
+.item{border-radius:16px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.06);transition:background .2s,transform .25s var(--ease),border-color .2s}
+.item:hover{background:rgba(255,255,255,.1);transform:translateX(2px)}
+.item.added{border-color:rgba(207,226,47,.7);background:rgba(207,226,47,.08)}
+.pfilter button{border-radius:10px;background:rgba(4,24,31,.45)}
+.card{border-radius:18px;box-shadow:inset 0 1px 0 rgba(255,255,255,.45),0 8px 22px -12px rgba(0,0,0,.5);transition:transform .25s var(--ease),box-shadow .25s}
+.card:hover{transform:translateX(3px)}
+.card.fx{background:rgba(255,255,255,.04);border-color:var(--glass-line)}
+.card.fx.show{background:linear-gradient(135deg,#8A48A8,#6A2F86)}
+.mapbox svg{border-radius:16px}
+.toast{border-radius:14px;background:rgba(255,255,255,.88);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
+.livebtn{background:rgba(255,255,255,.06);border-color:var(--glass-line)}
+
+/* controles segmentados com destaque que desliza */
+.seg{position:relative;isolation:isolate}
+.seg .ind{position:absolute;left:0;top:0;z-index:-1;border-radius:999px;background:var(--lime);box-shadow:0 6px 16px -6px rgba(207,226,47,.6),inset 0 1px 0 rgba(255,255,255,.5);
+  transition:transform .45s var(--ease),width .45s var(--ease),height .45s var(--ease);pointer-events:none}
+.cats.seg button,.tabs.seg button{position:relative;z-index:1;transition:color .3s}
+.cats.seg button[aria-pressed="true"],.tabs.seg button[aria-selected="true"]{background:transparent!important;border-color:transparent!important;color:var(--lime-ink)}
+.tabs{padding:5px;border-radius:999px}
+.tabs .ind{border-radius:999px}
+.tabs button{border-radius:999px}
+
+/* categorias com ícone em bolinha colorida */
+.cats{gap:6px}
+.cats button{display:inline-flex;align-items:center;gap:7px;padding:5px 12px 5px 5px;border-color:var(--glass-line);background:rgba(255,255,255,.04);color:var(--ink)}
+.cats .ic{width:24px;height:24px;border-radius:50%;display:grid;place-items:center;flex:none;background:var(--c);box-shadow:inset 0 1px 0 rgba(255,255,255,.4)}
+.cats .ic svg{width:14px;height:14px;stroke:#fff;fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.cats button[aria-pressed="true"] .ic{background:rgba(28,38,4,.18)}
+.cats button[aria-pressed="true"] .ic svg{stroke:var(--lime-ink)}
+
+/* catálogo que recolhe para uma pílula de ícones (desktop) */
+.cathead{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.collapse{width:30px;height:30px;border-radius:50%;border:1px solid var(--glass-line);background:rgba(255,255,255,.06);cursor:pointer;display:grid;place-items:center;flex:none;transition:transform .45s var(--ease),background .2s}
+.collapse:hover{background:rgba(255,255,255,.14)}
+.collapse svg{width:14px;height:14px;stroke:currentColor;fill:none;stroke-width:2.4}
+.trip{transition:grid-template-columns .5s var(--ease)}
+@media (min-width:981px){
+  .trip.rail{grid-template-columns:minmax(0,1fr) 72px}
+  .trip.rail .catalog{padding:10px 0;align-items:center;border-radius:999px;overflow:visible}
+  .trip.rail .catalog h2,.trip.rail .pfilter,.trip.rail .search,.trip.rail .items{display:none!important}
+  .trip.rail .cathead{flex-direction:column}
+  .trip.rail .collapse{transform:rotate(180deg)}
+  .trip.rail .cats{flex-direction:column;flex-wrap:nowrap;gap:10px}
+  .trip.rail .cats button{padding:6px;border-radius:50%}
+  .trip.rail .cats button .lb{display:none}
+  .trip.rail .cats .ind{border-radius:50%}
+  .trip.rail .cats button[data-tip]:hover::after{content:attr(data-tip);position:absolute;right:calc(100% + 12px);top:50%;transform:translateY(-50%);white-space:nowrap;
+    background:rgba(255,255,255,.92);color:var(--bg-deep);font-size:.76rem;font-weight:700;padding:6px 10px;border-radius:10px;box-shadow:0 8px 20px rgba(0,0,0,.3);animation:tip .2s var(--ease)}
+}
+@keyframes tip{from{opacity:0;transform:translate(6px,-50%)}}
+
+/* dia: mapa desfocado ao fundo, atrás dos painéis de vidro */
+.mapbg{position:fixed;inset:0;z-index:-1;pointer-events:none;opacity:0;transition:opacity .8s}
+.mapbg.on{opacity:.35}
+.mapbg svg{width:120%;height:120%;margin:-10% 0 0 -10%;filter:blur(18px) saturate(1.6)}
+@media (prefers-reduced-motion:reduce){.dcol,.chips li,.item,.card,.btn,.seg .ind,.trip{transition:none!important}.dcol:hover,.item:hover,.card:hover{transform:none}}
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){.tripbar,.ask,.dcol,.catalog,.mapbox,.details,.tabs,.nomap{background:rgba(13,69,88,.92)}}
+
 </style>
 
 <div class="wrap">
@@ -273,8 +368,8 @@ dialog.setup::backdrop{background:rgba(4,20,26,.7)}
       <div class="trip">
         <div class="board" id="board" aria-label="Dias da viagem"></div>
         <aside class="catalog" aria-label="Catálogo de opções">
-          <h2>Escolha suas opções</h2>
-          <div class="cats" id="cats" role="group" aria-label="Categorias"></div>
+          <div class="cathead"><h2>Escolha suas opções</h2><button type="button" class="collapse" id="collapse" aria-label="Recolher catálogo" aria-expanded="true"><svg viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></button></div>
+          <div class="cats seg" id="cats" role="group" aria-label="Categorias"></div>
           <div class="pfilter" id="pfilter" hidden></div>
           <input class="search" id="q" type="search" placeholder="Buscar no catálogo" aria-label="Buscar no catálogo">
           <div class="items" id="items"></div>
@@ -289,7 +384,7 @@ dialog.setup::backdrop{background:rgba(4,20,26,.7)}
       <div class="daynav"><button class="back" id="back" type="button">← Voltar à viagem</button><span class="tripmeta" id="dayMeta"></span></div>
       <div class="hero" id="hero"></div>
       <p class="livenote" id="liveNote" hidden></p>
-      <div class="tabs" role="tablist">
+      <div class="tabs seg" role="tablist"><span class="ind" aria-hidden="true"></span>
         <button role="tab" id="tabPlan" aria-selected="true" type="button">Roteiro</button>
         <button role="tab" id="tabMap" aria-selected="false" type="button">Mapa</button>
       </div>
@@ -313,6 +408,7 @@ dialog.setup::backdrop{background:rgba(4,20,26,.7)}
 
   <p class="foot">Protótipo. Mapas e rotas a pé calculados com dados do OpenStreetMap (© OpenStreetMap contributors, ODbL). Os tempos de fila do roteiro são previsões ilustrativas; os marcados como "agora" são a fila real neste momento em Orlando (fonte: ThemeParks.wiki). Lotação, horários de parque e de shows são ilustrativos. Programação de julho de 2027 ainda não divulgada pelos parques: shows e horários são estimativas. Horários de outlets e deslocamentos não verificados. Projeto independente, sem afiliação com Disney ou Universal.</p>
 </div>
+<div class="mapbg" id="mapbg" aria-hidden="true"></div>
 <div class="toast" id="toast" hidden role="status"></div>
 <dialog class="setup" id="setup" aria-labelledby="setupT">
   <form method="dialog" id="setupForm">
@@ -470,9 +566,19 @@ function renderBoard(){
 
 /* ---------- catálogo ---------- */
 const CATS=[['parques','Parques'],['atracoes','Atrações'],['noite','Noite e eventos'],['esporte','Esportes'],['compras','Compras']];
+const CAT_IC={parques:['#3FA6CB','<path d="M4 21V11l2-2 2 2v2h2V7l2-3 2 3v6h2v-2l2-2 2 2v10Z"/><path d="M10 21v-4h4v4"/>'],
+  atracoes:['#E0567A','<path d="M3 17c3 0 4-9 9-9s6 9 9 9"/><path d="M3 21h18M7 21v-5M17 21v-5"/>'],
+  noite:['#8A48A8','<path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5 18 18M6 18l2.5-2.5M15.5 8.5 18 6"/>'],
+  esporte:['#E9853F','<circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c3 3 3 14 0 17M12 3.5c-3 3-3 14 0 17"/>'],
+  compras:['#C9A23A','<path d="M6 8h12l-1 13H7Z"/><path d="M9 8a3 3 0 0 1 6 0"/>']};
+function slideInd(box){const ind=box&&box.querySelector('.ind'),on=box&&box.querySelector('[aria-pressed="true"],[aria-selected="true"]');if(!ind||!on)return;
+  ind.style.width=on.offsetWidth+'px';ind.style.height=on.offsetHeight+'px';ind.style.transform=`translate(${on.offsetLeft}px,${on.offsetTop}px)`}
+addEventListener('resize',()=>{slideInd($('cats'));slideInd(document.querySelector('.tabs'))});
 function renderCats(){
-  $('cats').innerHTML=CATS.map(([k,l])=>`<button type="button" aria-pressed="${state.cat===k}" data-c="${k}">${l}</button>`).join('');
-  $('cats').querySelectorAll('button').forEach(b=>b.onclick=()=>{state.cat=b.dataset.c;state.open=null;renderCats();renderItems()});
+  const prev=$('cats').querySelector('.ind');const st=prev?prev.getAttribute('style'):'';
+  $('cats').innerHTML=`<span class="ind" aria-hidden="true" style="${st||''}"></span>`+CATS.map(([k,l])=>`<button type="button" aria-pressed="${state.cat===k}" data-c="${k}" data-tip="${l}"><span class="ic" style="--c:${CAT_IC[k][0]}"><svg viewBox="0 0 24 24">${CAT_IC[k][1]}</svg></span><span class="lb">${l}</span></button>`).join('');
+  requestAnimationFrame(()=>slideInd($('cats')));
+  $('cats').querySelectorAll('button').forEach(b=>b.onclick=()=>{state.cat=b.dataset.c;state.open=null;if($('viewTrip').querySelector('.trip').classList.contains('rail'))setRail(false);renderCats();renderItems()});
   const pf=$('pfilter');pf.hidden=state.cat!=='atracoes';
   pf.innerHTML=PARKS.map(p=>`<button type="button" aria-pressed="${state.pf===p.id}" data-p="${p.id}">${esc(p.title)}</button>`).join('');
   pf.querySelectorAll('button').forEach(b=>b.onclick=()=>{state.pf=b.dataset.p;state.open=null;renderCats();renderItems()});
@@ -698,13 +804,14 @@ function renderMap(){
       <text x="${a.x}" y="${a.y+6}" text-anchor="middle" fill="#10262E">${lv?'':(idx[a.id]||'')}</text>${(act||state.detail||lv)?`<text class="plbl" x="${a.x}" y="${a.y+r+20}" text-anchor="middle">${esc(a.name.length>22?a.name.split(/[:(]/)[0].slice(0,22):a.name)} · ${short}</text>`:''}</g>`});
   if(!lv){const p=posAt(t);s+=`<circle class="you" cx="${p.x}" cy="${p.y}" r="14" fill="#fff"/><circle cx="${p.x}" cy="${p.y}" r="8" fill="#fff" stroke="var(--bg-deep)" stroke-width="3"/>`;}
   $('map').innerHTML=s;
+  if(!$('mapbg').dataset.p||$('mapbg').dataset.p!==P.id){$('mapbg').innerHTML=`<svg viewBox="${P._vb}" preserveAspectRatio="xMidYMid slice">${BASE[P.id]}</svg>`;$('mapbg').dataset.p=P.id}$('mapbg').classList.add('on');
   $('map').querySelectorAll('.pin').forEach(g=>g.onclick=()=>{const id=g.dataset.id,ev=plan.ev.find(e=>e.type==='queue'&&e.a.id===id);state.active=state.active===id?null:id;if(ev)setClock(ev.s+1,true);else renderMap()});
   $('clockOut').textContent=lv?`${LIVE.at} agora`:fmt(t);
 }
 function setClock(m,cards){state.clock=Math.max(480,Math.min(1380,m));$('clock').value=state.clock;if(P)renderMap();if(cards)renderCards()}
 $('clock').oninput=e=>{state.active=null;if(state.live){state.live=false;$('liveBtn').setAttribute('aria-pressed',false);$('sliderRow').classList.remove('is-live')}setClock(+e.target.value,true)};
 $('detail').onchange=e=>{state.detail=e.target.checked;renderCards();renderDetails();if(P)renderMap()};
-const tab=w=>{$('main').dataset.tab=w;$('tabPlan').setAttribute('aria-selected',w==='plan');$('tabMap').setAttribute('aria-selected',w==='map')};
+const tab=w=>{$('main').dataset.tab=w;$('tabPlan').setAttribute('aria-selected',w==='plan');$('tabMap').setAttribute('aria-selected',w==='map');requestAnimationFrame(()=>slideInd(document.querySelector('.tabs')))};
 $('tabPlan').onclick=()=>tab('plan');$('tabMap').onclick=()=>tab('map');
 
 /* ---------- fila ao vivo (ThemeParks.wiki) ---------- */
@@ -767,9 +874,12 @@ loadLive();setInterval(loadLive,5*60*1000);
 function openDay(i){state.dayOpen=i;state.view='day';state.active=null;state.clock=600;$('clock').value=600;tab('plan');
   $('viewTrip').hidden=true;$('viewDay').hidden=false;state.live=false;runDay();
   if(P&&LIVE.ok&&parkLiveSummary(P.id).open)state.live=true;liveRefresh();window.scrollTo(0,0)}
-function openTrip(){state.view='trip';$('viewDay').hidden=true;$('viewTrip').hidden=false;$('detailWrap').hidden=true;
+function openTrip(){state.view='trip';$('mapbg').classList.remove('on');$('viewDay').hidden=true;$('viewTrip').hidden=false;$('detailWrap').hidden=true;
   $('title').textContent=TRIP.mode==='minha'?'Minha viagem a Orlando':'Viagem de exemplo a Orlando';$('subtitle').textContent=`${rangeTxt(TRIP.start,TRIP.n)} · ${TRIP.mode==='minha'?`${TRIP.n} ${TRIP.n===1?'dia':'dias'}`:'viagem de exemplo'}`;refreshTrip()}
 $('back').onclick=openTrip;
+function setRail(on){const t=document.querySelector('.trip');t.classList.toggle('rail',on);$('collapse').setAttribute('aria-expanded',!on);$('collapse').setAttribute('aria-label',on?'Abrir catálogo':'Recolher catálogo');
+  setTimeout(()=>slideInd($('cats')),520);requestAnimationFrame(()=>slideInd($('cats')))}
+$('collapse').onclick=()=>setRail(!document.querySelector('.trip').classList.contains('rail'));
 function renderTripbar(){
   const b=$('tripbar'),has=!!readSaved();
   if(TRIP.mode==='exemplo'){b.className='tripbar ex';
