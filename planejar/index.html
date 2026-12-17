@@ -348,6 +348,31 @@ dialog.setup::backdrop{background:rgba(4,20,26,.45);-webkit-backdrop-filter:blur
 .cookies{position:fixed;left:max(16px,env(safe-area-inset-left));right:max(16px,env(safe-area-inset-right));bottom:calc(16px + env(safe-area-inset-bottom));z-index:30;max-width:560px;margin:0 auto;display:flex;flex-wrap:wrap;align-items:center;gap:12px 16px;padding:14px 16px}
 .cookies p{margin:0;font-size:.86rem;flex:1 1 240px}
 .catalog>*:not(.items){flex-shrink:0}
+/* porta falsa: guia de marcas */
+.door{flex-shrink:0;position:relative;border:1px solid rgba(207,226,47,.55);border-radius:16px;padding:14px;margin-bottom:12px;
+  background:linear-gradient(135deg,rgba(201,162,58,.28),rgba(124,77,180,.22) 60%,rgba(255,255,255,.04));overflow:hidden}
+.door::after{content:"";position:absolute;inset:-40% -10% auto auto;width:160px;height:160px;border-radius:50%;background:radial-gradient(circle,rgba(207,226,47,.25),transparent 70%);pointer-events:none}
+.door .lock{display:inline-flex;align-items:center;gap:5px;font-size:.68rem;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--lime);margin-bottom:6px}
+.door .lock svg{width:12px;height:12px}
+.door b{display:block;font-size:.98rem;margin-bottom:4px}
+.door p{margin:0 0 10px;font-size:.8rem;color:var(--ink);opacity:.85;line-height:1.4}
+.door .peek{display:flex;flex-direction:column;gap:6px;margin-bottom:12px;filter:blur(1.6px);opacity:.7;user-select:none;pointer-events:none}
+.door .peek span{display:flex;justify-content:space-between;font-size:.74rem;background:rgba(4,24,31,.4);border-radius:8px;padding:6px 9px}
+.door .want{width:100%;border:0;border-radius:12px;padding:11px;font-weight:800;font-size:.92rem;letter-spacing:.04em;background:var(--lime);color:var(--lime-ink);cursor:pointer;transition:transform .2s var(--ease),box-shadow .2s}
+.door .want:hover{transform:translateY(-1px);box-shadow:0 6px 18px rgba(207,226,47,.35)}
+.door.done .want{background:rgba(255,255,255,.08);color:var(--ink);border:1px solid var(--glass-line)}
+.door small.asked{display:block;margin-top:8px;font-size:.74rem;color:var(--muted)}
+.brandbox{display:flex;flex-wrap:wrap;gap:6px;background:rgba(4,24,31,.45);border:1px solid var(--glass-line);border-radius:12px;padding:8px}
+.brandbox input{flex:1;min-width:140px;background:transparent;border:0;color:var(--ink);font:inherit;font-size:.92rem;padding:4px}
+.brandbox input:focus{outline:none}
+.bchip{display:inline-flex;align-items:center;gap:6px;background:var(--lime);color:var(--lime-ink);border-radius:999px;padding:4px 6px 4px 11px;font-size:.8rem;font-weight:700}
+.bchip button{border:0;background:rgba(0,0,0,.12);color:inherit;border-radius:50%;width:18px;height:18px;line-height:18px;padding:0;cursor:pointer;font-size:.8rem}
+.bsug{display:flex;flex-wrap:wrap;gap:6px}
+.bsug button{border:1px solid var(--glass-line);background:rgba(255,255,255,.05);color:var(--ink);border-radius:999px;padding:5px 11px;font-size:.78rem;cursor:pointer}
+.bsug button:hover{background:rgba(255,255,255,.12)}
+.setup textarea{background:rgba(4,24,31,.45);border:1px solid var(--glass-line);border-radius:12px;padding:10px 12px;color:var(--ink);font:inherit;font-size:.86rem;resize:vertical;min-height:60px}
+.setup .thanks{text-align:center;padding:10px 0}
+.setup .thanks .big{font-size:2.2rem}
 /* preferências lidas */
 .parsed span.pos{background:rgba(207,226,47,.16);border-color:rgba(207,226,47,.6);color:var(--ink)}
 .parsed span{background:rgba(255,255,255,.06)}
@@ -446,6 +471,31 @@ dialog.setup::backdrop{background:rgba(4,20,26,.45);-webkit-backdrop-filter:blur
   <button class="btn" type="button" data-c="sim">Aceitar</button>
 </div>
 <div class="toast" id="toast" hidden role="status"></div>
+<dialog class="setup" id="want" aria-labelledby="wantT">
+  <form method="dialog" id="wantForm">
+    <div id="wantAsk">
+      <h2 id="wantT">Guia de compras por marca</h2>
+      <p style="margin-top:8px">Ainda estamos construindo. Conte quais lojas vocês querem visitar: as marcas mais pedidas entram primeiro no guia, com onde fica cada uma e a melhor ordem no dia de compras.</p>
+      <label style="margin-top:14px">Marcas e lojas
+        <div class="brandbox" id="bBox"><input id="bIn" placeholder="Digite uma marca" maxlength="40" autocomplete="off" enterkeyhint="done"></div>
+      </label>
+      <div class="bsug" id="bSug" style="margin-top:10px" aria-label="Sugestões"></div>
+      <label style="margin-top:14px">Algo mais que o guia deveria fazer? <span style="font-weight:400;color:var(--muted)">(opcional)</span>
+        <textarea id="bTxt" maxlength="600" placeholder="Ex.: saber onde está mais barato, horário que lota, se dá para ir sem carro"></textarea></label>
+      <input name="site" id="bHp" tabindex="-1" autocomplete="off" style="position:absolute;left:-9999px" aria-hidden="true">
+      <p style="margin-top:10px;font-size:.74rem">Não pedimos nome nem e-mail.</p>
+      <div class="err" id="bErr" role="alert"></div>
+      <div class="btns" style="margin-top:6px"><button type="button" class="ghost" id="bCancel">Agora não</button><button type="submit" class="btn" id="bOk">Enviar</button></div>
+    </div>
+    <div id="wantThanks" class="thanks" hidden>
+      <div class="big">🛍️</div>
+      <h2>Anotado!</h2>
+      <p style="margin:8px 0 16px">Seu pedido entra na conta para decidir quais lojas o guia cobre primeiro. Enquanto isso, os outlets já estão no catálogo para encaixar no roteiro.</p>
+      <div class="btns" style="justify-content:center"><button type="button" class="btn" id="bClose">Voltar ao planejador</button></div>
+    </div>
+  </form>
+</dialog>
+
 <dialog class="setup" id="setup" aria-labelledby="setupT">
   <form method="dialog" id="setupForm">
     <h2 id="setupT">Montar minha viagem</h2>
@@ -652,11 +702,13 @@ function renderItems(){
     if(rest.length)html+=`<p class="group-t">Outras atrações e shows</p>`+rest.map(card).join('');
   }else{
     const list=EVENTS.filter(e=>e.cat===state.cat&&(match(e.name)||match(e.where)));
-    html=list.map(e=>itemCard('ev',e.id,{name:e.name,meta:e.where,note:e.note,disabled:e.kind==='info',
+    if(state.cat==='compras'&&!q)html+=doorCard();
+    html+=list.map(e=>itemCard('ev',e.id,{name:e.name,meta:e.where,note:e.note,disabled:e.kind==='info',
       tags:[e.dates?`<span class="tag lime">${e.dates.map(x=>x.slice(8)+'/'+x.slice(5,7)).join(', ')}</span>`:'',e.start?`<span class="tag">${fmt(e.start)}</span>`:'',e.dur&&e.kind==='block'?`<span class="tag">~${dur(e.dur)}</span>`:'',e.price?`<span class="tag warn2">${esc(e.price)}</span>`:''].join('')})).join('');
     if(state.cat==='compras')html+=`<p class="note" style="font-size:.72rem;color:var(--muted)">Horários de funcionamento e tempo de deslocamento não verificados.</p>`;
   }
   $('items').innerHTML=html||'<p class="tripmeta">Nada encontrado.</p>';
+  const wb=$('items').querySelector('.door .want');if(wb)wb.onclick=()=>openWant('catalogo');
   $('items').querySelectorAll('.item').forEach(el=>{
     const t=el.dataset.t,id=el.dataset.id;
     el.ondragstart=e=>e.dataTransfer.setData('text/plain',t+'|'+id);
@@ -751,6 +803,52 @@ function renderParsed(out,removed,wasEmpty){
     +(!wasEmpty&&hasLikes()?'<button type="button" class="ghost sm" id="sugBtn">Refazer os dias com uma sugestão</button>':'');
   const b=$('sugBtn');if(b)b.onclick=()=>{if(!confirm('Substituir o que você já planejou por uma sugestão montada a partir da descrição?'))return;const np=suggestTrip();track('sugestao_montada',{parques:np,dias:DAYS.length,refeita:'sim'});toast(`Sugestão montada com ${np} parques.`);b.remove();refreshTrip()};
 }
+
+/* ---------- porta falsa: guia de compras por marca ---------- */
+const WANT_KEY='mt-eu-quero-marcas';
+const BRAND_SUG=['The North Face','Nike','Adidas','Levi\'s','Tommy Hilfiger','Calvin Klein','Ralph Lauren','Coach','Michael Kors','Kate Spade','Columbia','Under Armour','Skechers','Crocs','Carter\'s','Victoria\'s Secret','Bath & Body Works','Sephora','Apple','Lego','Disney Store','M&M\'s'];
+let WANT={marcas:[]};
+const wantDone=()=>{try{return JSON.parse(localStorage.getItem(WANT_KEY)||'null')}catch(e){return null}};
+const LOCK='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>';
+function doorCard(){const d=wantDone();
+  return `<div class="door ${d?'done':''}"><span class="lock">${LOCK} Em breve</span><b>Guia de compras por marca</b>
+    <p>Diga as lojas que você quer (The North Face, Nike, M&amp;M's…) e o planejador mostra em qual outlet ou shopping fica cada uma e a melhor ordem no seu dia de compras.</p>
+    <div class="peek" aria-hidden="true"><span><i>The North Face</i><i>Outlet · 10h00</i></span><span><i>Nike Factory</i><i>Outlet · 10h40</i></span><span><i>M&amp;M's</i><i>Shopping · 14h00</i></span></div>
+    <button type="button" class="want">${d?'Pedir mais marcas':'EU QUERO'}</button>
+    ${d?`<small class="asked">Você pediu: ${esc(d.marcas.join(', ')||'o guia')}. Obrigado!</small>`:''}</div>`}
+function renderBrands(){
+  $('bBox').querySelectorAll('.bchip').forEach(x=>x.remove());
+  WANT.marcas.forEach((m,i)=>{const c=document.createElement('span');c.className='bchip';c.innerHTML=`${esc(m)}<button type="button" aria-label="Tirar ${esc(m)}">×</button>`;
+    c.querySelector('button').onclick=()=>{WANT.marcas.splice(i,1);renderBrands()};$('bBox').insertBefore(c,$('bIn'))});
+  const has=new Set(WANT.marcas.map(m=>m.toLowerCase()));
+  $('bSug').innerHTML=BRAND_SUG.filter(b=>!has.has(b.toLowerCase())).slice(0,12).map(b=>`<button type="button">+ ${esc(b)}</button>`).join('');
+  $('bSug').querySelectorAll('button').forEach(b=>b.onclick=()=>{addBrand(b.textContent.slice(2))});
+}
+function addBrand(v){v=v.trim().replace(/\s+/g,' ');if(!v||WANT.marcas.length>=20)return;
+  if(!WANT.marcas.some(m=>m.toLowerCase()===v.toLowerCase()))WANT.marcas.push(v);$('bIn').value='';$('bErr').textContent='';renderBrands()}
+function openWant(origem){
+  WANT={marcas:[],origem};$('bTxt').value='';$('bErr').textContent='';$('wantAsk').hidden=false;$('wantThanks').hidden=true;$('bOk').disabled=false;
+  renderBrands();track('eu_quero_clicado',{recurso:'guia_marcas',origem});$('want').showModal();
+  if(matchMedia('(pointer:fine)').matches)$('bIn').focus();
+}
+$('bIn').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===','){e.preventDefault();addBrand($('bIn').value)}
+  else if(e.key==='Backspace'&&!$('bIn').value&&WANT.marcas.length){WANT.marcas.pop();renderBrands()}});
+$('bIn').addEventListener('blur',()=>{if($('bIn').value.trim())addBrand($('bIn').value)});
+$('bCancel').onclick=()=>{track('eu_quero_desistiu',{recurso:'guia_marcas'});$('want').close()};
+$('bClose').onclick=()=>$('want').close();
+$('wantForm').onsubmit=async e=>{e.preventDefault();
+  if($('bIn').value.trim())addBrand($('bIn').value);
+  if(!WANT.marcas.length&&!$('bTxt').value.trim()){$('bErr').textContent='Diga pelo menos uma marca ou loja.';return}
+  $('bOk').disabled=true;
+  const body={recurso:'guia_marcas',marcas:WANT.marcas,texto:$('bTxt').value.trim(),site:$('bHp').value,
+    contexto:{tela:'catalogo',dias:String(DAYS.length),modo:TRIP.mode,origem:WANT.origem||''}};
+  try{const r=await fetch(API+'/interesse',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body)});if(!r.ok)throw 0}
+  catch(err){$('bOk').disabled=false;$('bErr').textContent='Não consegui enviar agora. Tente de novo em instantes.';return}
+  const prev=wantDone();const all=[...new Set([...(prev?prev.marcas:[]),...WANT.marcas])];
+  try{localStorage.setItem(WANT_KEY,JSON.stringify({marcas:all,em:new Date().toISOString()}))}catch(_){}
+  track('eu_quero_enviado',{recurso:'guia_marcas',marcas:WANT.marcas.length,com_texto:$('bTxt').value.trim()?'sim':'nao'});
+  $('wantAsk').hidden=true;$('wantThanks').hidden=false;renderItems();
+};
 
 /* ---------- dia otimizado ---------- */
 const CURVE=[[8,.3],[9,.5],[10,.75],[11,.9],[12,1],[14,1.05],[16,.95],[18,.85],[20,.65],[21,.5],[22,.3]];
