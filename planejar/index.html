@@ -1,6 +1,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0D4558">
+<script>
+window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}
+gtag('consent','default',{ad_storage:'denied',ad_user_data:'denied',ad_personalization:'denied',analytics_storage:'denied',wait_for_update:500});
+try{if(localStorage.getItem('mt-consent')==='sim'){gtag('consent','update',{analytics_storage:'granted'});}}catch(e){}
+gtag('js',new Date());gtag('config','G-7R90N73NM2');
+if(/(^|\.)themagictrip\.com$/.test(location.hostname)){var g=document.createElement('script');g.async=true;g.src='https://www.googletagmanager.com/gtag/js?id=G-7R90N73NM2';document.head.appendChild(g);}
+</script>
 <title>Planejador · The Magic Trip (prévia)</title>
 <meta name="description" content="Monte sua viagem a Orlando dia a dia: parques, atrações, filas e compras no mesmo roteiro. Prévia do planejador do The Magic Trip.">
 <meta name="robots" content="noindex">
@@ -337,6 +344,9 @@ dialog.setup::backdrop{background:rgba(4,20,26,.45);-webkit-backdrop-filter:blur
 }
 @keyframes tip{from{opacity:0;transform:translate(6px,-50%)}}
 
+/* aviso de cookies */
+.cookies{position:fixed;left:max(16px,env(safe-area-inset-left));right:max(16px,env(safe-area-inset-right));bottom:calc(16px + env(safe-area-inset-bottom));z-index:30;max-width:560px;margin:0 auto;display:flex;flex-wrap:wrap;align-items:center;gap:12px 16px;padding:14px 16px}
+.cookies p{margin:0;font-size:.86rem;flex:1 1 240px}
 /* opinião */
 .fb{display:flex;flex-direction:column;gap:10px;padding:14px;margin-top:4px}
 .fb h3{margin:0;font-size:.98rem}
@@ -424,6 +434,11 @@ dialog.setup::backdrop{background:rgba(4,20,26,.45);-webkit-backdrop-filter:blur
   <p class="foot">Protótipo. Mapas e rotas a pé calculados com dados do OpenStreetMap (© OpenStreetMap contributors, ODbL). Os tempos de fila do roteiro são previsões ilustrativas; os marcados como "agora" são a fila real neste momento em Orlando (fonte: ThemeParks.wiki). Lotação, horários de parque e de shows são ilustrativos. Programação de julho de 2027 ainda não divulgada pelos parques: shows e horários são estimativas. Horários de outlets e deslocamentos não verificados. Projeto independente, sem afiliação com Disney ou Universal.</p>
 </div>
 <div class="mapbg" id="mapbg" aria-hidden="true"></div>
+<div class="cookies glass" id="cookies" role="dialog" aria-label="Cookies" hidden>
+  <p>Usamos cookies do Google Analytics para entender como o planejador é usado. Você aceita?</p>
+  <button class="ghost" type="button" data-c="nao">Recusar</button>
+  <button class="btn" type="button" data-c="sim">Aceitar</button>
+</div>
 <div class="toast" id="toast" hidden role="status"></div>
 <dialog class="setup" id="setup" aria-labelledby="setupT">
   <form method="dialog" id="setupForm">
@@ -504,6 +519,7 @@ function saveTrip(){if(TRIP.mode!=='minha')return;
   try{localStorage.setItem(KEY,JSON.stringify({v:1,start:TRIP.start,n:TRIP.n,days:DAYS.map(d=>({park:d.park,attrs:d.attrs,events:d.events})),
     prompt:$('prompt').value,excl:state.excl,cap:state.cap,saved:new Date().toISOString()}))}catch(e){toast('Não consegui salvar neste navegador.')}}
 
+const track=(ev,p)=>{try{gtag('event',ev,Object.assign({modo:TRIP.mode},p||{}))}catch(e){}};
 const SAVED0=readSaved();if(SAVED0)loadMine(SAVED0);else loadExample();
 const state={view:'trip',cat:'parques',pf:'mk',q:'',open:null,dayOpen:0,cap:null,excl:{dark:false,water:false,coaster:false},clock:600,active:null,detail:false};
 const $=id=>document.getElementById(id);
@@ -539,6 +555,7 @@ function add(type,id,i){
   }else{
     const e=EMAP[id];DAYS.forEach(x=>x.events=x.events.filter(k=>k!==id));if(e.parks&&!d.park)d.park=e.parks[0];d.events.push(id);
   }
+  track('item_adicionado',{tipo:type==='ev'?'programa':type==='attr'?'atracao':'parque',item:type==='park'?PNAME[id]:type==='attr'?ATTR[id].name:EMAP[id].name});
   return true;
 }
 function removeFrom(type,id,i){const d=DAYS[i];
@@ -655,7 +672,7 @@ function parsePrompt(txt){
   return{out,ex,cap};
 }
 $('prompt').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();$('askForm').requestSubmit()}});
-$('askForm').onsubmit=e=>{e.preventDefault();
+$('askForm').onsubmit=e=>{e.preventDefault();track('preferencias_aplicadas');
   const {out,ex,cap}=parsePrompt($('prompt').value);state.excl=ex;state.cap=cap;
   let removed=0;DAYS.forEach(d=>{const n=d.attrs.length;d.attrs=d.attrs.filter(k=>!excluded(ATTR[k]));removed+=n-d.attrs.length});
   $('parsed').hidden=false;
@@ -881,12 +898,12 @@ function liveRefresh(){
   $('liveBtn').setAttribute('aria-pressed',!!state.live);$('sliderRow').classList.toggle('is-live',!!state.live);
   renderCards();renderMap();
 }
-$('liveBtn').onclick=()=>{state.live=!state.live;state.active=null;liveRefresh()};
+$('liveBtn').onclick=()=>{state.live=!state.live;state.active=null;track('fila_agora',{ligado:state.live?'sim':'nao'});liveRefresh()};
 loadLive();setInterval(loadLive,5*60*1000);
 
 /* ---------- navegação ---------- */
 function openDay(i){state.dayOpen=i;state.view='day';state.active=null;state.clock=600;$('clock').value=600;tab('plan');
-  $('viewTrip').hidden=true;$('viewDay').hidden=false;state.live=false;runDay();
+  $('viewTrip').hidden=true;$('viewDay').hidden=false;state.live=false;runDay();track('dia_aberto',{parque:D.park?PNAME[D.park]:'sem parque',atracoes:D.attrs.length});
   if(P&&LIVE.ok&&parkLiveSummary(P.id).open)state.live=true;liveRefresh();window.scrollTo(0,0)}
 function openTrip(){state.view='trip';$('mapbg').classList.remove('on');$('viewDay').hidden=true;$('viewTrip').hidden=false;$('detailWrap').hidden=true;
   $('title').textContent=TRIP.mode==='minha'?'Minha viagem a Orlando':'Viagem de exemplo a Orlando';$('subtitle').textContent=`${rangeTxt(TRIP.start,TRIP.n)} · ${TRIP.mode==='minha'?`${TRIP.n} ${TRIP.n===1?'dia':'dias'}`:'viagem de exemplo'}`;refreshTrip()}
@@ -913,11 +930,11 @@ $('fb').onsubmit=async e=>{e.preventDefault();if(!fbNota)return;const btn=$('fbS
   const D0=DAYS[state.dayOpen]||{};
   try{const r=await fetch(API+'/opiniao',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({nota:fbNota,texto:$('fbTxt').value,site:$('fbHp').value,
       contexto:{tela:'dia',parque:D0.park?PNAME[D0.park]:'',dia:D0.label||'',dias:String(TRIP.n),modo:TRIP.mode}})});
-    if(!r.ok)throw new Error(r.status);sessionStorage.setItem(fbKey(),'1');fbNota=null;renderFb();
+    if(!r.ok)throw new Error(r.status);track('opiniao_enviada',{nota:fbNota,com_texto:$('fbTxt').value.trim()?'sim':'nao'});sessionStorage.setItem(fbKey(),'1');fbNota=null;renderFb();
   }catch(err){btn.disabled=false;btn.textContent='Tentar de novo';toast('Não consegui enviar agora. Tente de novo em instantes.')}};
 function setRail(on){const t=document.querySelector('.trip');t.classList.toggle('rail',on);$('collapse').setAttribute('aria-expanded',!on);$('collapse').setAttribute('aria-label',on?'Abrir catálogo':'Recolher catálogo');
   setTimeout(()=>slideInd($('cats')),520);requestAnimationFrame(()=>slideInd($('cats')))}
-$('collapse').onclick=()=>setRail(!document.querySelector('.trip').classList.contains('rail'));
+$('collapse').onclick=()=>{const on=!document.querySelector('.trip').classList.contains('rail');setRail(on);track(on?'catalogo_recolhido':'catalogo_aberto')};
 function renderTripbar(){
   const b=$('tripbar'),has=!!readSaved();
   if(TRIP.mode==='exemplo'){b.className='tripbar ex';
@@ -928,12 +945,12 @@ function renderTripbar(){
   b.querySelectorAll('[data-a]').forEach(x=>x.onclick=()=>tripAction(x.dataset.a));
 }
 function tripAction(a){
-  if(a==='nova')openSetup(false);
+  if(a==='nova'){track('montar_viagem_clicado');openSetup(false)}
   else if(a==='datas')openSetup(true);
-  else if(a==='exemplo'){loadExample();openTrip();toast('Mostrando a viagem de exemplo. A sua continua salva.')}
+  else if(a==='exemplo'){track('exemplo_visto');loadExample();openTrip();toast('Mostrando a viagem de exemplo. A sua continua salva.')}
   else if(a==='voltar'){const v=readSaved();if(v){loadMine(v);applySaved(v);openTrip()}}
   else if(a==='apagar'){if(!confirm('Apagar a sua viagem deste navegador? Não dá para desfazer.'))return;
-    try{localStorage.removeItem(KEY)}catch(e){}loadExample();openTrip();toast('Viagem apagada.')}
+    track('viagem_apagada');try{localStorage.removeItem(KEY)}catch(e){}loadExample();openTrip();toast('Viagem apagada.')}
 }
 function applySaved(v){if(v.excl)state.excl=v.excl;state.cap=v.cap??null;if(typeof v.prompt==='string')$('prompt').value=v.prompt}
 let setupEdit=false;
@@ -950,10 +967,16 @@ function setupSum(){const {d,n}=setupVals();let err='';
 $('sDate').oninput=setupSum;$('sDays').oninput=setupSum;
 $('sCancel').onclick=()=>$('setup').close();
 $('setupForm').onsubmit=e=>{e.preventDefault();if(!setupSum())return;const {d,n}=setupVals();
+  track(setupEdit?'datas_alteradas':'viagem_criada',{modo:'minha',dias:n,antecedencia_dias:Math.round((Date.parse(d)-Date.parse(todayOrlando()))/864e5)});
   if(setupEdit){const keep=DAYS.map(x=>({park:x.park,attrs:x.attrs,events:x.events}));TRIP.start=d;TRIP.n=n;makeDays(d,n,keep)}
   else{TRIP.mode='minha';TRIP.start=d;TRIP.n=n;makeDays(d,n);state.excl={dark:false,water:false,coaster:false};state.cap=null;$('prompt').value='';$('parsed').hidden=true}
   TRIP.mode='minha';$('setup').close();openTrip();$('board').scrollTo({left:0});
   toast(setupEdit?'Datas atualizadas.':'Viagem criada. Comece escolhendo o parque de cada dia no catálogo.')};
 if(SAVED0)applySaved(SAVED0);renderCats();openTrip();
+if(SAVED0)track('viagem_retomada',{dias:SAVED0.n,dias_planejados:DAYS.filter(d=>d.park||d.events.length).length});
+(function(){const box=$('cookies');let v=null;try{v=localStorage.getItem('mt-consent')}catch(e){}
+  if(!v)box.hidden=false;
+  box.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{const c=b.dataset.c;try{localStorage.setItem('mt-consent',c)}catch(e){}
+    if(c==='sim')gtag('consent','update',{analytics_storage:'granted'});box.hidden=true})})();
 })();
 </script>
