@@ -337,6 +337,20 @@ dialog.setup::backdrop{background:rgba(4,20,26,.45);-webkit-backdrop-filter:blur
 }
 @keyframes tip{from{opacity:0;transform:translate(6px,-50%)}}
 
+/* opinião */
+.fb{display:flex;flex-direction:column;gap:10px;padding:14px;margin-top:4px}
+.fb h3{margin:0;font-size:.98rem}
+.fb .opts{display:flex;gap:8px;flex-wrap:wrap}
+.fb .opts button{flex:1;min-width:92px;border:1px solid var(--glass-line);background:rgba(255,255,255,.05);border-radius:14px;padding:10px 8px;font-weight:700;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:4px;font-size:.8rem;transition:background .2s,transform .25s var(--ease),border-color .2s}
+.fb .opts button span{font-size:1.35rem;line-height:1}
+.fb .opts button:hover{background:rgba(255,255,255,.12);transform:translateY(-2px)}
+.fb .opts button[aria-pressed="true"]{background:rgba(207,226,47,.16);border-color:var(--lime)}
+.fb textarea{background:rgba(4,24,31,.45);border:1px solid var(--glass-line);border-radius:12px;padding:10px 12px;color:var(--ink);font:inherit;font-size:.86rem;resize:vertical;min-height:72px}
+.fb textarea::placeholder{color:var(--muted)}
+.fb .row{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.fb small{color:var(--muted);font-size:.72rem}
+.fb .hp{position:absolute;left:-9999px;width:1px;height:1px;opacity:0}
+.fb.done{align-items:flex-start}
 /* dia: mapa desfocado ao fundo, atrás dos painéis de vidro */
 .mapbg{position:fixed;inset:0;z-index:-1;pointer-events:none;opacity:0;transition:opacity .8s}
 .mapbg.on{opacity:.35}
@@ -392,6 +406,7 @@ dialog.setup::backdrop{background:rgba(4,20,26,.45);-webkit-backdrop-filter:blur
         <div class="col plancol">
           <ul class="cards" id="cards"></ul>
           <div class="details" id="details" hidden></div>
+          <form class="fb glass" id="fb" hidden novalidate></form>
         </div>
         <div class="col mapcol" id="mapcol">
           <div class="mapbox" id="mapbox">
@@ -733,7 +748,7 @@ function runDay(){
     $('hero').innerHTML=`<span class="v">${EXT.length}<small>${EXT.length===1?'compromisso':'compromissos'} no dia</small></span>`;
     $('nomap').innerHTML=`<b>${D.park?'Mapa deste parque ainda não está no protótipo':'Dia fora dos parques'}</b><span class="muted">${D.park?'Por enquanto há mapa e roteiro otimizado para Magic Kingdom, EPCOT, Universal Studios, Islands of Adventure e Epic Universe.':'A ordem segue o horário de cada lugar, com cerca de 45 min de deslocamento entre eles (estimativa, não verificada).'}</span>`;
   }
-  renderCards();renderDetails();if(P)renderMap();
+  renderCards();renderDetails();if(P)renderMap();fbNota=null;renderFb();
 }
 function miniChart(a,plannedMin){
   const hrs=[];for(let h=8;h<=21;h++)hrs.push(h);
@@ -815,7 +830,8 @@ const tab=w=>{$('main').dataset.tab=w;$('tabPlan').setAttribute('aria-selected',
 $('tabPlan').onclick=()=>tab('plan');$('tabMap').onclick=()=>tab('map');
 
 /* ---------- fila ao vivo (ThemeParks.wiki) ---------- */
-const LIVE={by:{},at:null,ok:false};
+const API='https://76n5kmeriyqghtgx2d3ocwgdgi0zzwmy.lambda-url.us-east-1.on.aws';
+const LIVE={by:{},at:null,ok:false,stale:false};
 const LIVE_PARK={mk:'magic kingdom',epcot:'epcot',hs:'hollywood studios',ak:'animal kingdom',usf:'universal studios florida',ioa:'islands of adventure',epic:'epic universe'};
 const lnorm=s=>(s||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[™®©’']/g,'').replace(/&/g,' and ').replace(/[^a-z0-9]+/g,' ').replace(/\b(the|disney s|disneys)\b/g,' ').replace(/\s+/g,' ').trim();
 function liveMatch(name,pool){
@@ -831,15 +847,13 @@ function liveMatch(name,pool){
 const orlandoNow=()=>new Intl.DateTimeFormat('pt-BR',{timeZone:'America/New_York',hour:'2-digit',minute:'2-digit'}).format(new Date());
 async function loadLive(){
   try{
-    const j=u=>fetch(u).then(r=>{if(!r.ok)throw new Error(r.status);return r.json()});
-    const dst=(await j('https://api.themeparks.wiki/v1/destinations')).destinations.filter(d=>/walt disney world|universal orlando/i.test(d.name));
-    const pname={};dst.forEach(d=>(d.parks||[]).forEach(p=>pname[p.id]=lnorm(p.name)));
-    const lives=await Promise.all(dst.map(d=>j(`https://api.themeparks.wiki/v1/entity/${d.id}/live`)));
-    const ents=lives.flatMap(l=>l.liveData||[]).filter(e=>e.entityType==='ATTRACTION'||e.entityType==='SHOW').map(e=>({...e,_n:lnorm(e.name),_p:pname[e.parkId]||''}));
+    const r=await fetch(API+'/agora');if(!r.ok)throw new Error(r.status);const d=await r.json();
+    const ents=(d.itens||[]).map(e=>({name:e.n,status:e.s,entityType:e.t==='S'?'SHOW':'ATTRACTION',queue:e.w==null?null:{STANDBY:{waitTime:e.w}},_n:lnorm(e.n),_p:lnorm(e.p)}));
+    const idade=(Date.now()-Date.parse(d.atualizado))/60000;LIVE.stale=idade>30;
     const by={};
     Object.values(ATTR).forEach(a=>{const pool=ents.filter(e=>e._p.includes(LIVE_PARK[a.park]));const m=liveMatch(a.name,pool);
       if(m)by[a.key]={status:m.status,wait:(m.queue&&m.queue.STANDBY)?m.queue.STANDBY.waitTime:null,show:m.entityType==='SHOW'}});
-    LIVE.by=by;LIVE.at=orlandoNow();LIVE.ok=true;
+    LIVE.by=by;LIVE.at=(d.local||'').slice(11,16)||orlandoNow();LIVE.ok=true;
   }catch(err){LIVE.ok=false;console.warn('fila ao vivo indisponível',err)}
   liveRefresh();
 }
@@ -862,7 +876,7 @@ function liveRefresh(){
   else{
     const avg=s.waits.length?Math.round(s.waits.reduce((x,y)=>x+y,0)/s.waits.length):null;
     $('liveNote').hidden=false;
-    $('liveNote').innerHTML=`<i></i><b>Agora em Orlando (${LIVE.at}):</b> ${s.open?`${s.open} de ${s.n} ${A.length?'atrações do seu dia':'atrações do parque'} abertas${avg!=null?`, fila média de ${avg} min`:''}`:'parque fechado neste momento'}. <span>Os horários do roteiro são previsão para julho de 2027.</span>`;
+    $('liveNote').innerHTML=`<i></i><b>${LIVE.stale?`Última leitura em Orlando (${LIVE.at})`:`Agora em Orlando (${LIVE.at})`}:</b> ${s.open?`${s.open} de ${s.n} ${A.length?'atrações do seu dia':'atrações do parque'} abertas${avg!=null?`, fila média de ${avg} min`:''}`:'parque fechado neste momento'}. <span>Os horários do roteiro são previsão para julho de 2027.</span>`;
   }
   $('liveBtn').setAttribute('aria-pressed',!!state.live);$('sliderRow').classList.toggle('is-live',!!state.live);
   renderCards();renderMap();
@@ -877,6 +891,30 @@ function openDay(i){state.dayOpen=i;state.view='day';state.active=null;state.clo
 function openTrip(){state.view='trip';$('mapbg').classList.remove('on');$('viewDay').hidden=true;$('viewTrip').hidden=false;$('detailWrap').hidden=true;
   $('title').textContent=TRIP.mode==='minha'?'Minha viagem a Orlando':'Viagem de exemplo a Orlando';$('subtitle').textContent=`${rangeTxt(TRIP.start,TRIP.n)} · ${TRIP.mode==='minha'?`${TRIP.n} ${TRIP.n===1?'dia':'dias'}`:'viagem de exemplo'}`;refreshTrip()}
 $('back').onclick=openTrip;
+/* ---------- opinião ---------- */
+const FB_OPTS=[['sim','👍','Ajudou'],['parcial','🤏','Em parte'],['nao','👎','Não ajudou']];
+let fbNota=null;
+function fbKey(){return 'mt-fb-'+TRIP.mode+'-'+(DAYS[state.dayOpen]||{}).date}
+function renderFb(){
+  const f=$('fb');f.hidden=false;
+  if(sessionStorage.getItem(fbKey())){f.className='fb glass done';f.innerHTML='<h3>Obrigado pela opinião!</h3><small>Ela chega direto para o time do MagicTrip e ajuda a decidir o que melhorar primeiro.</small>';return}
+  f.className='fb glass';
+  f.innerHTML=`<h3>Este roteiro te ajudou?</h3>
+    <div class="opts" role="group" aria-label="Sua avaliação">${FB_OPTS.map(([k,e,l])=>`<button type="button" data-n="${k}" aria-pressed="${fbNota===k}"><span aria-hidden="true">${e}</span>${l}</button>`).join('')}</div>
+    <div ${fbNota?'':'hidden'} id="fbMore" style="display:flex;flex-direction:column;gap:10px">
+      <label class="sr" for="fbTxt" style="position:absolute;left:-9999px">Comentário</label>
+      <textarea id="fbTxt" maxlength="1000" placeholder="${fbNota==='sim'?'O que foi mais útil? (opcional)':'O que faltou ou o que você mudaria? (opcional)'}"></textarea>
+      <input class="hp" name="site" id="fbHp" tabindex="-1" autocomplete="off" aria-hidden="true">
+      <div class="row"><small>Não precisa se identificar. Evite colocar nome, telefone ou e-mail.</small><button type="submit" class="btn" id="fbSend">Enviar</button></div>
+    </div>`;
+  f.querySelectorAll('[data-n]').forEach(b=>b.onclick=()=>{const t=$('fbTxt')?$('fbTxt').value:'';fbNota=b.dataset.n;renderFb();$('fbTxt').value=t;$('fbTxt').focus()});
+}
+$('fb').onsubmit=async e=>{e.preventDefault();if(!fbNota)return;const btn=$('fbSend');btn.disabled=true;btn.textContent='Enviando…';
+  const D0=DAYS[state.dayOpen]||{};
+  try{const r=await fetch(API+'/opiniao',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({nota:fbNota,texto:$('fbTxt').value,site:$('fbHp').value,
+      contexto:{tela:'dia',parque:D0.park?PNAME[D0.park]:'',dia:D0.label||'',dias:String(TRIP.n),modo:TRIP.mode}})});
+    if(!r.ok)throw new Error(r.status);sessionStorage.setItem(fbKey(),'1');fbNota=null;renderFb();
+  }catch(err){btn.disabled=false;btn.textContent='Tentar de novo';toast('Não consegui enviar agora. Tente de novo em instantes.')}};
 function setRail(on){const t=document.querySelector('.trip');t.classList.toggle('rail',on);$('collapse').setAttribute('aria-expanded',!on);$('collapse').setAttribute('aria-label',on?'Abrir catálogo':'Recolher catálogo');
   setTimeout(()=>slideInd($('cats')),520);requestAnimationFrame(()=>slideInd($('cats')))}
 $('collapse').onclick=()=>setRail(!document.querySelector('.trip').classList.contains('rail'));
