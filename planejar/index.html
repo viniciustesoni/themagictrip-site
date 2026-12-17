@@ -348,6 +348,107 @@ dialog.setup::backdrop{background:rgba(4,20,26,.45);-webkit-backdrop-filter:blur
 .cookies{position:fixed;left:max(16px,env(safe-area-inset-left));right:max(16px,env(safe-area-inset-right));bottom:calc(16px + env(safe-area-inset-bottom));z-index:30;max-width:560px;margin:0 auto;display:flex;flex-wrap:wrap;align-items:center;gap:12px 16px;padding:14px 16px}
 .cookies p{margin:0;font-size:.86rem;flex:1 1 240px}
 .catalog>*:not(.items){flex-shrink:0}
+/* =================== CELULAR: app de 3 abas =================== */
+.only-m,.mnav,.msheet{display:none}
+details.foot summary{cursor:pointer;font-weight:700;list-style:none}details.foot summary::-webkit-details-marker{display:none}
+details.foot p{margin:8px 0 0}
+@media (max-width:640px){
+  .only-m{display:flex}
+  body{padding-bottom:calc(84px + env(safe-area-inset-bottom))}
+  .tripmeta:not(#dayMeta){display:none}
+  .tripbar{padding:10px 12px}.tripbar .msg{min-width:0;font-size:0}.tripbar .msg b{font-size:.88rem;margin:0}
+  .top{margin-bottom:4px}
+  /* barra inferior */
+  .mnav{display:grid;grid-template-columns:repeat(3,1fr);position:fixed;left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom));z-index:25;
+    border-radius:24px;padding:6px;background:rgba(8,38,50,.82);-webkit-backdrop-filter:blur(20px) saturate(1.5);backdrop-filter:blur(20px) saturate(1.5);
+    border:1px solid var(--glass-line);box-shadow:0 14px 34px rgba(0,0,0,.45)}
+  .mnav button{border:0;background:transparent;color:var(--muted);display:flex;flex-direction:column;align-items:center;gap:3px;padding:8px 4px;border-radius:18px;font-weight:700;font-size:.72rem;min-height:54px;cursor:pointer;transition:background .25s,color .25s}
+  .mnav svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+  .mnav button[aria-current="page"]{background:var(--lime);color:var(--lime-ink)}
+  .toast,.nudge{bottom:calc(92px + env(safe-area-inset-bottom))}
+  .cookies{bottom:calc(92px + env(safe-area-inset-bottom))}
+  /* aba Viagem */
+  body[data-mtab="viagem"] .catalog{display:none}
+  body[data-mtab="viagem"] .ask{display:none}
+  body[data-mtab="viagem"].ask-open .ask{display:flex}
+  .asktoggle{align-items:center;gap:10px;width:100%;text-align:left;border:1px solid var(--glass-line);border-radius:18px;padding:12px 14px;min-height:56px;
+    background:linear-gradient(135deg,rgba(207,226,47,.14),rgba(124,77,180,.18));color:var(--ink);cursor:pointer}
+  .asktoggle span{font-size:1.2rem}.asktoggle b{font-size:.92rem;white-space:nowrap}
+  .asktoggle small{flex:1;min-width:0;color:var(--muted);font-size:.76rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .asktoggle i{font-style:normal;font-size:1.3rem;transition:transform .25s}
+  body.ask-open .asktoggle i{transform:rotate(90deg)}
+  body[data-mtab="explorar"] .asktoggle{display:none}
+  .board{display:flex!important;flex-direction:column;gap:8px;overflow:visible}
+  .mday{display:flex;align-items:center;gap:12px;padding:12px 12px 12px 10px;border-radius:20px;background:var(--glass);border:1px solid var(--glass-line);
+    -webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blur);cursor:pointer;min-height:72px;text-align:left;color:var(--ink);width:100%;font:inherit;transition:transform .2s var(--ease),background .2s}
+  .mday:active{transform:scale(.98)}
+  .mday-d{display:flex;flex-direction:column;align-items:center;justify-content:center;width:54px;flex-shrink:0;border-radius:14px;padding:6px 0;background:rgba(4,24,31,.45)}
+  .mday-d b{font-size:.7rem;text-transform:uppercase;color:var(--muted);letter-spacing:.06em}.mday-d span{font-size:1.05rem;font-weight:800}
+  .mday-b{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
+  .mday-b strong{font-size:.95rem;line-height:1.2}
+  .mday-b small{font-size:.74rem;color:var(--muted);line-height:1.3}
+  .mday-b .ev{display:flex;flex-wrap:wrap;gap:4px}
+  .mday-b .ev span{font-size:.68rem;font-weight:700;border-radius:999px;padding:2px 8px;background:var(--purple,#7C4DB4)}
+  .mday-b .ev span.shop{background:#C9A23A;color:#231A02}.mday-b .ev span.sport{background:#E9853F;color:#2A1200}
+  .mday-b .w{color:#FFB4AC}
+  .mday .chev{font-size:1.5rem;color:var(--muted)}
+  .mday.empty{border-style:dashed;background:rgba(255,255,255,.03)}
+  .mday.empty strong{color:var(--muted);font-weight:600}
+  .mday.empty .chev{color:var(--lime);font-size:1.4rem}
+  .mday .dn{font-size:.62rem;color:var(--muted)}
+  /* aba Explorar */
+  body[data-mtab="explorar"] .tripbar,body[data-mtab="explorar"] .ask,body[data-mtab="explorar"] .parsed,body[data-mtab="explorar"] .board,body[data-mtab="explorar"] .top,body[data-mtab="explorar"] .foot{display:none!important}
+  body[data-mtab="explorar"] .catalog{border:0;background:transparent;padding:0;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none}
+  body[data-mtab="explorar"] .cathead{position:sticky;top:0}
+  body[data-mtab="explorar"] .collapse{display:none}
+  body[data-mtab="explorar"] .cats{position:sticky;top:0;z-index:4;padding:8px;margin:0 -4px;border-radius:20px;background:rgba(8,38,50,.86);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
+  body[data-mtab="explorar"] .cats::-webkit-scrollbar{display:none}
+  body[data-mtab="explorar"] .cats button{flex-shrink:0;min-height:44px}
+  body[data-mtab="explorar"] .cats .ind{display:none}
+  body[data-mtab="explorar"] .cats button[aria-pressed="true"]{background:var(--lime)!important;color:var(--lime-ink)!important}
+  body[data-mtab="explorar"] .cats button[aria-pressed="true"] *{color:var(--lime-ink)!important}
+  .search{min-height:44px}
+  .add{width:44px;height:44px}
+  .pfilter button{min-height:36px;padding:8px 12px}
+  /* folha de escolher o dia */
+  .msheet:not([hidden]){display:block;position:fixed;inset:0;z-index:40}
+  .msheet-bg{position:absolute;inset:0;background:rgba(2,14,20,.55);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);animation:fadeIn .2s}
+  .msheet-p{position:absolute;left:0;right:0;bottom:0;max-height:82dvh;overflow:auto;display:flex;flex-direction:column;gap:10px;padding:10px 16px calc(18px + env(safe-area-inset-bottom));
+    border-radius:26px 26px 0 0;background:rgba(9,40,52,.97);border-top:1px solid var(--glass-line);animation:sheetUp .32s var(--ease)}
+  .msheet-p .grab{align-self:center;width:42px;height:5px;border-radius:9px;background:rgba(255,255,255,.3);margin-bottom:4px}
+  .msheet-p>b{font-size:1.05rem}.msheet-p>small{color:var(--muted);font-size:.8rem;margin-top:-6px}
+  .msheet-days{display:flex;flex-direction:column;gap:6px}
+  .msheet-days button{display:flex;align-items:center;gap:10px;text-align:left;min-height:54px;padding:8px 12px;border-radius:16px;border:1px solid var(--glass-line);background:rgba(255,255,255,.06);color:var(--ink);font:inherit;cursor:pointer}
+  .msheet-days button b{width:86px;flex-shrink:0;font-size:.9rem}
+  .msheet-days button span{flex:1;min-width:0;font-size:.78rem;color:var(--muted)}
+  .msheet-days button.on{border-color:var(--lime);background:rgba(207,226,47,.14)}
+  .msheet-days button.target{border-color:var(--lime);box-shadow:0 0 0 2px rgba(207,226,47,.35)}
+  .msheet-days button:disabled{opacity:.45}
+  .msheet-days button.rm{justify-content:center;color:#FFB4AC;font-weight:700}
+  .msheet-p .ghost{min-height:48px}
+  /* aba Dia */
+  .daynav{display:none}
+  .dstep{align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px}
+  .dstep button{width:44px;height:44px;border-radius:50%;border:1px solid var(--glass-line);background:var(--glass);color:var(--ink);font-size:1.4rem;cursor:pointer}
+  .dstep button:disabled{opacity:.3}
+  .dstep b{font-size:.92rem;text-align:center;flex:1}
+  #viewDay .tabs{position:sticky;top:calc(6px + env(safe-area-inset-top));z-index:6}
+  #viewDay .tabs button{min-height:44px}
+  #main[data-tab="map"] ~ *{display:none}
+  body.mmap #hero,body.mmap #liveNote,body.mmap .top{display:none!important}
+  body.mmap .mapbox{padding:8px;border-radius:22px}
+  body.mmap #map{height:calc(100dvh - 400px);min-height:300px;width:100%}
+  body.mmap .dstep{margin-bottom:2px}
+  .slider input[type=range]{height:36px}
+  .slider input[type=range]::-webkit-slider-thumb{width:30px;height:30px}
+  .slider{gap:8px}
+  .slider label{display:none}
+  .btn,.ghost{min-height:44px}
+  .x{min-width:44px;min-height:44px}
+}
+@keyframes sheetUp{from{transform:translateY(100%)}to{transform:none}}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+@media (prefers-reduced-motion:reduce){.msheet-p,.msheet-bg{animation:none}}
 /* ficha do parque, guias, temporada */
 .pinfo{flex-shrink:0;border:1px solid var(--glass-line);border-radius:16px;padding:12px 14px;margin-bottom:10px;background:linear-gradient(135deg,rgba(41,121,171,.35),rgba(255,255,255,.04))}
 .pinfo-h{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
@@ -442,6 +543,7 @@ details.guide small{display:block;color:var(--muted);font-size:.68rem;margin-top
   <div id="viewTrip">
     <div class="wrap" style="max-width:none">
       <div class="tripbar" id="tripbar"></div>
+      <button type="button" class="asktoggle only-m" id="askToggle" aria-expanded="false"><span>✨</span><b>Personalizar</b><small id="askSum">Conte quem vai e do que gostam</small><i>›</i></button>
       <form class="ask" id="askForm">
         <textarea id="prompt" rows="1" aria-label="Conte como é a sua viagem" placeholder="Conte quem vai: idades, medos, limite de fila. Ex.: duas crianças de 7 e 10, o mais novo tem medo de escuro, fila de no máximo 40 min.">Dois adultos e duas crianças de 7 e 10 anos. O mais novo tem medo de escuro. Fila de no máximo 40 min.</textarea>
         <button class="btn" type="submit">Aplicar</button>
@@ -465,6 +567,7 @@ details.guide small{display:block;color:var(--muted);font-size:.68rem;margin-top
   <div id="viewDay" hidden>
     <div class="wrap" style="max-width:none">
       <div class="daynav"><button class="back" id="back" type="button">← Voltar à viagem</button><span class="tripmeta" id="dayMeta"></span></div>
+      <div class="dstep only-m"><button type="button" id="dPrev" aria-label="Dia anterior">‹</button><b id="dStepT"></b><button type="button" id="dNext" aria-label="Próximo dia">›</button></div>
       <div class="hero" id="hero"></div>
       <p class="livenote" id="liveNote" hidden></p>
       <div class="tabs seg" role="tablist"><span class="ind" aria-hidden="true"></span>
@@ -490,8 +593,14 @@ details.guide small{display:block;color:var(--muted);font-size:.68rem;margin-top
     </div>
   </div>
 
-  <p class="foot">Protótipo. Mapas e rotas a pé calculados com dados do OpenStreetMap (© OpenStreetMap contributors, ODbL). Os tempos de fila do roteiro são previsões ilustrativas; os marcados como "agora" são a fila real neste momento em Orlando (fonte: ThemeParks.wiki). Lotação, horários de parque e de shows são ilustrativos. A programação de 2027 ainda não foi divulgada pelos parques: shows e horários são estimativas. Horários de outlets e deslocamentos não verificados. Projeto independente, sem afiliação com Disney ou Universal.</p>
+  <details class="foot" id="foot"><summary>Sobre os dados e as fontes</summary><p>Protótipo. Mapas e rotas a pé calculados com dados do OpenStreetMap (© OpenStreetMap contributors, ODbL). Os tempos de fila do roteiro são previsões ilustrativas; os marcados como "agora" são a fila real neste momento em Orlando (fonte: ThemeParks.wiki). Lotação, horários de parque e de shows são ilustrativos. A programação de 2027 ainda não foi divulgada pelos parques: shows e horários são estimativas. Horários de outlets e deslocamentos não verificados. Projeto independente, sem afiliação com Disney ou Universal.</p></details>
 </div>
+<nav class="mnav" id="mnav" aria-label="Navegação">
+  <button type="button" data-m="viagem"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><span>Viagem</span></button>
+  <button type="button" data-m="explorar"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><span>Explorar</span></button>
+  <button type="button" data-m="dia"><svg viewBox="0 0 24 24"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2z"/><path d="M9 4v14M15 6v14"/></svg><span id="mnavDia">Dia</span></button>
+</nav>
+<div class="msheet" id="msheet" hidden><div class="msheet-bg" id="msheetBg"></div><div class="msheet-p" role="dialog" aria-modal="true" aria-labelledby="msheetT"><span class="grab"></span><b id="msheetT"></b><small id="msheetS"></small><div class="msheet-days" id="msheetDays"></div><button type="button" class="ghost" id="msheetX">Cancelar</button></div></div>
 <div class="mapbg" id="mapbg" aria-hidden="true"></div>
 <div class="cookies glass" id="cookies" role="dialog" aria-label="Cookies" hidden>
   <p>Usamos cookies do Google Analytics para entender como o planejador é usado. Você aceita?</p>
@@ -680,7 +789,25 @@ function conflicts(d){
 }
 
 /* ---------- quadro ---------- */
+const isM=()=>matchMedia('(max-width:640px)').matches;
+function renderBoardM(){
+  const cls=e=>e.cat==='compras'?'shop':e.cat==='esporte'?'sport':'';
+  $('board').innerHTML=DAYS.map((d,i)=>{
+    const p=d.park,attrs=d.attrs.map(k=>ATTR[k]).filter(Boolean),evs=d.events.map(k=>EMAP[k]),w=conflicts(d),empty=!p&&!evs.length;
+    const [wd,dm]=d.label.split(' ');
+    return `<button type="button" class="mday ${empty?'empty':''}" data-mday="${i}">
+      <span class="mday-d"><b>${wd}</b><span>${dm.slice(0,2)}</span><i class="dn">dia ${i+1}</i></span>
+      <span class="mday-b"><strong>${empty?'Dia sem plano · toque para escolher':p?esc(PNAME[p]):'Dia livre'}</strong>
+        ${p&&PMAP[p]?`<small>${attrs.length} ${attrs.length===1?'atração':'atrações'}${d.crowd?` · lotação ${d.crowd}/10`:''}</small>`:''}
+        ${evs.length?`<span class="ev">${evs.map(e=>`<span class="${cls(e)}">${esc(e.name)}</span>`).join('')}</span>`:''}
+        ${w.length?`<small class="w">⚠ ${esc(w[0])}</small>`:''}</span>
+      <span class="chev">${empty?'+':'›'}</span></button>`}).join('');
+  $('board').querySelectorAll('[data-mday]').forEach(b=>b.onclick=()=>{const i=+b.dataset.mday,d=DAYS[i];
+    if(d.park||d.events.length)openDay(i);
+    else{state.targetDay=i;state.cat='parques';setM('explorar');toast(`Escolha um parque para ${d.label}.`)}});
+}
 function renderBoard(){
+  if(isM()){renderBoardM();return}
   $('board').innerHTML=DAYS.map((d,i)=>{
     const p=d.park,attrs=d.attrs.map(k=>ATTR[k]).filter(Boolean);
     const evs=d.events.map(k=>EMAP[k]).sort((a,b)=>(a.start||(a.kind==='block'?700:0))-(b.start||(b.kind==='block'?700:0)));
@@ -729,7 +856,7 @@ function itemCard(type,id,o){
   const at=whereIs(type,id),added=at>=0,open=state.open===type+'|'+id;
   const disabled=o.disabled,off=o.off;
   let picker='';
-  if(open){picker=`<div class="picker">${DAYS.map((d,i)=>{const v=canAdd(type,id,d);return `<button type="button" data-day="${i}" ${v.ok?'':`disabled title="${esc(v.why)}"`}>${d.label}</button>`}).join('')}
+  if(open&&!isM()){picker=`<div class="picker">${DAYS.map((d,i)=>{const v=canAdd(type,id,d);return `<button type="button" data-day="${i}" ${v.ok?'':`disabled title="${esc(v.why)}"`}>${d.label}</button>`}).join('')}
     ${added&&type!=='park'?`<button type="button" class="rm" data-rmday="${at}">Remover</button>`:''}</div>`}
   return `<div class="item ${added?'added':''} ${off?'off':''}" draggable="${disabled?'false':'true'}" data-t="${type}" data-id="${esc(id)}">
     <div><b>${esc(o.name)}</b><small>${esc(o.meta)}</small>${o.tags?`<div class="tagrow">${o.tags}</div>`:''}</div>
@@ -770,6 +897,7 @@ function renderItems(){
   const pa=$('pinfoAdd');if(pa)pa.onclick=()=>{state.cat='parques';state.open='park|'+state.pf;renderCats();renderItems();
     const el=$('items').querySelector(`.item[data-id="${state.pf}"]`);if(el)el.scrollIntoView({block:'nearest'})};
   const wb=$('items').querySelector('.door .want');if(wb)wb.onclick=()=>openWant('catalogo');
+  if(isM()&&state.open)openSheet();
   $('items').querySelectorAll('.item').forEach(el=>{
     const t=el.dataset.t,id=el.dataset.id;
     el.ondragstart=e=>e.dataTransfer.setData('text/plain',t+'|'+id);
@@ -858,6 +986,7 @@ $('askForm').onsubmit=e=>{e.preventDefault();track('preferencias_aplicadas');
     toast(g.length?`Esportes nas suas datas: ${g.map(e=>e.name).join(', ')}. Veja na aba Esportes.`:'Nenhuma temporada esportiva nas suas datas; veja a aba Esportes.')}
   else if(msg)toast(msg);
   if(hasLikes()&&state.cat==='parques'){state.cat='atracoes';renderCats()}
+  document.body.classList.remove('ask-open');askSum&&askSum();
   refreshTrip();
 };
 function renderParsed(out,removed,wasEmpty){
@@ -1175,6 +1304,50 @@ function openDay(i){state.dayOpen=i;state.view='day';state.active=null;state.clo
 function openTrip(){state.view='trip';$('mapbg').classList.remove('on');$('viewDay').hidden=true;$('viewTrip').hidden=false;$('detailWrap').hidden=true;
   $('title').textContent=TRIP.mode==='minha'?'Minha viagem a Orlando':'Viagem de exemplo a Orlando';$('subtitle').textContent=`${rangeTxt(TRIP.start,TRIP.n)} · ${TRIP.mode==='minha'?`${TRIP.n} ${TRIP.n===1?'dia':'dias'}`:'viagem de exemplo'}`;refreshTrip()}
 $('back').onclick=openTrip;
+/* ---------- celular: abas, folha de dias, passo entre dias ---------- */
+function setM(t,keepScroll){
+  if(t==='dia'){const i=state.dayOpen!=null&&(DAYS[state.dayOpen]?.park||DAYS[state.dayOpen]?.events.length)?state.dayOpen:DAYS.findIndex(d=>d.park||d.events.length);
+    if(i<0){toast('Monte pelo menos um dia antes de ver o roteiro.');return}openDay(i);return}
+  if(state.view==='day')openTrip();
+  document.body.dataset.mtab=t;document.body.classList.remove('mmap');
+  if(t==='explorar'){renderCats();renderItems()}else state.targetDay=null;
+  markNav();if(!keepScroll)window.scrollTo(0,0);track('aba_celular',{aba:t});
+}
+function markNav(){const t=document.body.dataset.mtab||'viagem';
+  $('mnav').querySelectorAll('button').forEach(b=>b.setAttribute('aria-current',b.dataset.m===t?'page':'false'));
+  $('mnavDia').textContent=state.dayOpen!=null&&DAYS[state.dayOpen]?`Dia ${state.dayOpen+1}`:'Dia';}
+$('mnav').querySelectorAll('button').forEach(b=>b.onclick=()=>setM(b.dataset.m));
+const _openDay=openDay;openDay=function(i){_openDay(i);document.body.dataset.mtab='dia';markNav();stepRefresh();document.body.classList.toggle('mmap',isM()&&$('main').dataset.tab==='map')};
+const _openTrip=openTrip;openTrip=function(){_openTrip();if(document.body.dataset.mtab!=='explorar')document.body.dataset.mtab='viagem';document.body.classList.remove('mmap');markNav()};
+$('back').onclick=()=>openTrip();
+const planned=i=>DAYS[i]&&(DAYS[i].park||DAYS[i].events.length);
+function stepTo(dir){let i=state.dayOpen+dir;while(i>=0&&i<DAYS.length&&!planned(i))i+=dir;if(i>=0&&i<DAYS.length){const t=$('main').dataset.tab;openDay(i);if(t==='map'){tab('map');document.body.classList.toggle('mmap',isM())}stepRefresh()}}
+function stepRefresh(){const i=state.dayOpen;if(i==null)return;const d=DAYS[i];
+  $('dStepT').textContent=`Dia ${i+1} · ${d.label}`;
+  let a=i-1;while(a>=0&&!planned(a))a--;let b=i+1;while(b<DAYS.length&&!planned(b))b++;
+  $('dPrev').disabled=a<0;$('dNext').disabled=b>=DAYS.length}
+$('dPrev').onclick=()=>stepTo(-1);$('dNext').onclick=()=>stepTo(1);
+['tabPlan','tabMap'].forEach(id=>$(id).addEventListener('click',()=>{document.body.classList.toggle('mmap',isM()&&id==='tabMap');if(isM())window.scrollTo({top:0,behavior:'smooth'})}));
+function openSheet(){const [t,...r]=state.open.split('|'),id=r.join('|');
+  const name=t==='park'?PNAME[id]:t==='attr'?ATTR[id].name:EMAP[id].name,at=whereIs(t,id);
+  $('msheetT').textContent=name;$('msheetS').textContent=t==='park'?'Em qual dia?':'Em qual dia? Cada dia comporta um parque.';
+  $('msheetDays').innerHTML=DAYS.map((d,i)=>{const v=canAdd(t,id,d),on=t==='park'?d.park===id:at===i;
+    const info=d.park?PNAME[d.park]:d.events.length?'dia livre':'sem plano';
+    return `<button type="button" data-sd="${i}" class="${on?'on':''} ${state.targetDay===i?'target':''}" ${v.ok?'':'disabled'}><b>${d.label}</b><span>${esc(v.ok?(on?'✓ já está aqui':info):v.why)}</span></button>`}).join('')
+    +(at>=0&&t!=='park'?`<button type="button" class="rm" data-srm="${at}">Tirar da viagem</button>`:'');
+  $('msheet').hidden=false;
+  $('msheetDays').querySelectorAll('[data-sd]').forEach(b=>b.onclick=()=>{const i=+b.dataset.sd;closeSheet();
+    if(add(t,id,i)){if(t!=='park')toast(`Adicionado: ${DAYS[i].label}`);state.targetDay=null;refreshTrip()}});
+  const rm=$('msheetDays').querySelector('[data-srm]');if(rm)rm.onclick=()=>{removeFrom(t,id,+rm.dataset.srm);closeSheet();toast('Tirado da viagem.');refreshTrip()};
+}
+function closeSheet(){$('msheet').hidden=true;state.open=null}
+$('msheetBg').onclick=()=>{closeSheet();renderItems()};$('msheetX').onclick=()=>{closeSheet();renderItems()};
+$('askToggle').onclick=()=>{const o=document.body.classList.toggle('ask-open');$('askToggle').setAttribute('aria-expanded',o);if(o)setTimeout(()=>$('prompt').focus(),50)};
+function askSum(){const v=$('prompt').value.trim();$('askSum').textContent=v?v:'Conte quem vai e do que gostam'}
+$('prompt').addEventListener('input',askSum);
+matchMedia('(max-width:640px)').addEventListener('change',()=>{refreshTrip();markNav()});
+if(!$('foot').open&&!isM())$('foot').open=true;
+document.body.dataset.mtab='viagem';markNav();askSum();
 /* ---------- opinião ---------- */
 const FB_OPTS=[['sim','👍','Ajudou'],['parcial','🤏','Em parte'],['nao','👎','Não ajudou']];
 let fbNota=null;
