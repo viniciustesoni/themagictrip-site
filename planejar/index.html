@@ -348,6 +348,22 @@ dialog.setup::backdrop{background:rgba(4,20,26,.45);-webkit-backdrop-filter:blur
 .cookies{position:fixed;left:max(16px,env(safe-area-inset-left));right:max(16px,env(safe-area-inset-right));bottom:calc(16px + env(safe-area-inset-bottom));z-index:30;max-width:560px;margin:0 auto;display:flex;flex-wrap:wrap;align-items:center;gap:12px 16px;padding:14px 16px}
 .cookies p{margin:0;font-size:.86rem;flex:1 1 240px}
 .catalog>*:not(.items){flex-shrink:0}
+/* ficha do parque, guias, temporada */
+.pinfo{flex-shrink:0;border:1px solid var(--glass-line);border-radius:16px;padding:12px 14px;margin-bottom:10px;background:linear-gradient(135deg,rgba(41,121,171,.35),rgba(255,255,255,.04))}
+.pinfo-h{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.pinfo-h b{font-size:1rem}
+.pinfo p{margin:6px 0;font-size:.8rem;line-height:1.4;opacity:.9}
+.pinfo .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:8px 0}
+.pinfo .stats span{display:flex;flex-direction:column;align-items:center;background:rgba(4,24,31,.4);border-radius:10px;padding:6px 2px;font-size:.66rem;color:var(--muted)}
+.pinfo .stats b{font-size:1.05rem;color:var(--ink)}
+.pinfo .livep{display:flex;align-items:center;gap:6px}.pinfo .livep i{width:7px;height:7px;border-radius:50%;background:#62D38E;box-shadow:0 0 0 3px rgba(98,211,142,.25)}
+.pinfo .livep small{color:var(--muted)}
+details.guide{grid-column:1/-1;font-size:.76rem;margin-top:4px}
+details.guide summary{cursor:pointer;font-weight:700;color:var(--lime);list-style:none}
+details.guide summary::before{content:"▸ ";}details.guide[open] summary::before{content:"▾ "}
+details.guide p{margin:6px 0;line-height:1.4}details.guide p b{display:block;font-size:.76rem}
+details.guide small{display:block;color:var(--muted);font-size:.68rem;margin-top:4px}
+.golink{cursor:pointer}.golink:hover b{text-decoration:underline}
 /* porta falsa: guia de marcas */
 .door{flex-shrink:0;position:relative;border:1px solid rgba(207,226,47,.55);border-radius:16px;padding:14px;margin-bottom:12px;
   background:linear-gradient(135deg,rgba(201,162,58,.28),rgba(124,77,180,.22) 60%,rgba(255,255,255,.04));overflow:hidden}
@@ -542,10 +558,32 @@ const EVENTS=[
   {id:'mk_fogos',cat:'noite',name:'Fogos no castelo',where:'Magic Kingdom',parks:['mk'],kind:'parkshow',start:1260,dur:20,note:'Horário ilustrativo; confira a programação do dia.'},
   {id:'ep_lagoa',cat:'noite',name:'Show noturno na lagoa',where:'EPCOT',parks:['epcot'],kind:'parkshow',start:1260,dur:20,note:'Horário ilustrativo.'},
   {id:'hs_noite',cat:'noite',name:'Fantasmic!',where:"Disney's Hollywood Studios",parks:['hs'],kind:'parkshow',start:1260,dur:30,note:'Horário ilustrativo; confira a programação do dia.'},
-  {id:'springs',cat:'noite',name:'Disney Springs à noite',where:'Lake Buena Vista · entrada gratuita',kind:'evening',start:1170,dur:150,note:'Compras, restaurantes e apresentações de rua.'},
-  {id:'citywalk',cat:'noite',name:'Universal CityWalk à noite',where:'Universal Orlando · entrada gratuita',kind:'evening',start:1170,dur:150,note:'Restaurantes e bares na saída dos parques da Universal.'},
+  {id:'springs',cat:'noite',name:'Disney Springs à noite',where:'Lake Buena Vista · entrada gratuita',kind:'evening',start:1170,dur:150,note:'Compras, restaurantes e apresentações de rua.',
+    guide:[['Marketplace','World of Disney (a maior loja de personagens Disney), LEGO Store, carrossel e trenzinho para crianças.'],
+      ['Town Center','Entrada principal. Coca-Cola Store com bar no terraço, UNIQLO, Zara e Vans.'],
+      ['The Landing','Restaurantes à beira do lago. No The BOATHOUSE sai o passeio de Amphicar, o carro anfíbio.'],
+      ['West Side','Balão Aerophile (sobe até ~120 m; não voa com vento forte ou tempestade), Cirque du Soleil Drawn to Life, House of Blues, cinema AMC e boliche Splitsville.']],
+    src:'Guias de Disney Springs conferidos em dez/2026. Lojas e restaurantes mudam; confira no site oficial.'},
+  {id:'citywalk',cat:'noite',name:'Universal CityWalk à noite',where:'Universal Orlando · entrada gratuita',kind:'evening',start:1170,dur:150,note:'Restaurantes e bares na saída dos parques da Universal.',
+    guide:[['Para comer','Hard Rock Cafe (o maior do mundo), Toothsome Chocolate Emporium, Bob Marley – A Tribute to Freedom, Jimmy Buffett\'s Margaritaville, NBC Sports Grill & Brew, Antojitos.'],
+      ['Noite e música','Hard Rock Live (shows), Pat O\'Brien\'s (piano bar) e bares com música ao vivo.'],
+      ['Doces e lojas','VooDoo Doughnut, Hard Rock Shop e lojas da Universal.']],
+    src:'Site oficial da Universal e guias conferidos em dez/2026. Casas mudam; confira antes de ir.'},
   {id:'cirque',cat:'noite',name:'Cirque du Soleil Drawn to Life',where:'Disney Springs · ingresso à parte',kind:'evening',start:1110,dur:110,note:'Confirme se está em cartaz e o horário das sessões.'},
-  {id:'orlandocity',cat:'esporte',name:'Orlando City SC',where:'Inter&Co Stadium · futebol (MLS)',kind:'info',note:'A temporada da MLS vai de fevereiro a outubro. Jogos nas suas datas não verificados.'},
+  {id:'magic',cat:'esporte',name:'Orlando Magic',where:'Kia Center · basquete (NBA)',kind:'evening',start:1140,dur:150,season:[['2026-10-21','2027-04-11']],
+    sz:'21/10/2026 a 11/04/2027',note:'Metade dos jogos é em casa. Confira se há jogo no dia; horário ilustrativo.'},
+  {id:'solarbears',cat:'esporte',name:'Orlando Solar Bears',where:'Kia Center · hóquei no gelo (ECHL)',kind:'evening',start:1140,dur:150,season:[['2026-10-18','2027-04-04']],
+    sz:'18/10/2026 ao início de abril',note:'Em casa: 19h de segunda a sábado, 15h aos domingos. Confira se há jogo no dia.'},
+  {id:'orlandocity',cat:'esporte',name:'Orlando City SC',where:'Inter&Co Stadium · futebol (MLS)',kind:'evening',start:1170,dur:150,season:[['2027-02-01','2027-05-31'],['2027-07-15','2028-05-31']],
+    sz:'fev–mai/2027 e a partir de meados de jul/2027',note:'Em 2027 a MLS muda de calendário: temporada curta de fevereiro a maio, pausa em junho e nova temporada a partir de julho. Confira se há jogo no dia; horário ilustrativo.'},
+  {id:'pride',cat:'esporte',name:'Orlando Pride',where:'Inter&Co Stadium · futebol feminino (NWSL)',kind:'evening',start:1110,dur:150,season:[['2027-02-13','2027-11-20']],
+    sz:'13/02 a 20/11/2027',note:'Pausa no meio do ano durante a Copa do Mundo Feminina, no Brasil; volta no fim de julho. Confira se há jogo no dia; horário ilustrativo.'},
+  {id:'jaguars',cat:'esporte',name:'Jacksonville Jaguars em Orlando',where:'Camping World Stadium · futebol americano (NFL)',kind:'evening',start:780,dur:210,season:[['2027-09-01','2028-01-10']],
+    sz:'NFL 2027, set. a jan.',note:'Em 2027 o Jaguars manda parte dos jogos (até 9; número ainda não definido) em Orlando enquanto reforma o próprio estádio. Tabela não divulgada; horário ilustrativo.'},
+  {id:'poptarts',cat:'esporte',name:'Pop-Tarts Bowl',where:'Camping World Stadium · futebol americano universitário',kind:'evening',start:1050,dur:210,dates:['2026-12-29'],note:'Oklahoma State x Clemson, 17h30.'},
+  {id:'citrus',cat:'esporte',name:'Citrus Bowl',where:'Camping World Stadium · futebol americano universitário',kind:'evening',start:720,dur:210,dates:['2027-01-02'],note:'SEC x Big Ten, meio-dia. O jogo ocupa a tarde.'},
+  {id:'storm',cat:'esporte',name:'Orlando Storm',where:'Inter&Co Stadium · futebol americano (UFL)',kind:'info',note:'Liga de primavera. Calendário de 2027 ainda não divulgado.'},
+  {id:'andretti',cat:'esporte',name:'Andretti Indoor Karting & Games',where:'Universal Blvd, perto da International Drive · o ano todo',kind:'block',dur:150,note:'Kart elétrico coberto e jogos. Horários e preços não verificados.'},
   {id:'vineland',cat:'compras',name:'Orlando Vineland Premium Outlets',where:'Perto da Disney',kind:'block',dur:210},
   {id:'intl',cat:'compras',name:'Orlando International Premium Outlets',where:'International Drive, norte',kind:'block',dur:210},
   {id:'lbv',cat:'compras',name:'Lake Buena Vista Factory Stores',where:'Perto da Disney',kind:'block',dur:120},
@@ -606,7 +644,8 @@ function canAdd(type,id,d){
   if(type==='attr'){const a=ATTR[id];if(excluded(a))return{ok:false,why:'Fora do perfil que você descreveu.'};
     return d.park&&d.park!==a.park?{ok:false,why:`${d.label} já é ${PNAME[d.park]}.`}:{ok:true}}
   const e=EMAP[id];
-  if(e.kind==='info')return{ok:false,why:'Sem jogo confirmado nas suas datas.'};
+  if(e.kind==='info')return{ok:false,why:'Calendário ainda não divulgado.'};
+  if(e.season&&!e.season.some(([a,b])=>d.date>=a&&d.date<=b))return{ok:false,why:`Fora da temporada nesse dia (${e.sz}).`};
   if(e.dates&&!e.dates.includes(d.date))return{ok:false,why:`Só acontece em ${e.dates.map(x=>x.slice(8)+'/'+x.slice(5,7)).join(', ')}.`};
   if(e.parks&&d.park&&!e.parks.includes(d.park))return{ok:false,why:`Acontece em ${e.where.split(' ·')[0]}; ${d.label} é ${PNAME[d.park]}.`};
   return{ok:true};
@@ -695,17 +734,19 @@ function itemCard(type,id,o){
   return `<div class="item ${added?'added':''} ${off?'off':''}" draggable="${disabled?'false':'true'}" data-t="${type}" data-id="${esc(id)}">
     <div><b>${esc(o.name)}</b><small>${esc(o.meta)}</small>${o.tags?`<div class="tagrow">${o.tags}</div>`:''}</div>
     <button type="button" class="add ${added?'on':''}" ${disabled?'disabled':''} aria-label="Adicionar ${esc(o.name)} a um dia">${added?(type==='park'?'Dia '+DAYS.map((d,i)=>d.park===id?i+1:null).filter(Boolean).join(', '):'Dia '+(at+1)):'+'}</button>
-    ${o.note?`<span class="note">${esc(o.note)}</span>`:''}${picker}</div>`;
+    ${o.note?`<span class="note">${esc(o.note)}</span>`:''}
+    ${o.guide?`<details class="guide"><summary>O que tem lá</summary>${o.guide.map(([a,t])=>`<p><b>${esc(a)}</b>${esc(t)}</p>`).join('')}${o.src?`<small>${esc(o.src)}</small>`:''}</details>`:''}${picker}</div>`;
 }
 function renderItems(){
   const q=state.q.trim().toLowerCase(),match=s=>!q||s.toLowerCase().includes(q);
   let html='';
   if(state.cat==='parques'){
     ['Disney','Universal','Parques aquáticos'].forEach(g=>{const list=PARK_CAT.filter(p=>p.group===g&&match(p.name));if(!list.length)return;
-      html+=`<p class="group-t">${g}</p>`+list.map(p=>itemCard('park',p.id,{name:p.name,meta:p.map?`${PMAP[p.id].attr.length} atrações no catálogo · mapa e roteiro`:'Mapa e roteiro em breve',note:p.note,
+      html+=`<p class="group-t">${g}</p>`+list.map(p=>itemCard('park',p.id,{name:p.name,meta:p.map?`${PMAP[p.id].attr.length} atrações · toque para ver →`:'Mapa e roteiro em breve',note:p.note,
         tags:p.map?'<span class="tag lime">roteiro otimizado</span>':''})).join('')})}
   else if(state.cat==='atracoes'){
     const p=PMAP[state.pf];
+    if(!q)html+=parkInfo(p.id);
     const list=p.attr.map(a=>ATTR[p.id+':'+a.id]).filter(a=>match(a.name)||match(a.land));
     const fitL=hasLikes()?list.filter(a=>fit(a)>0).sort((x,y)=>fit(y)-fit(x)):[],inFit=new Set(fitL.map(a=>a.key));
     const top=list.filter(a=>a.top&&!inFit.has(a.key)),rest=list.filter(a=>!a.top&&!inFit.has(a.key));
@@ -718,10 +759,16 @@ function renderItems(){
     const list=EVENTS.filter(e=>e.cat===state.cat&&(match(e.name)||match(e.where)));
     if(state.cat==='compras'&&!q)html+=doorCard();
     html+=list.map(e=>itemCard('ev',e.id,{name:e.name,meta:e.where,note:e.note,disabled:e.kind==='info',
-      tags:[e.dates?`<span class="tag lime">${e.dates.map(x=>x.slice(8)+'/'+x.slice(5,7)).join(', ')}</span>`:'',e.start?`<span class="tag">${fmt(e.start)}</span>`:'',e.dur&&e.kind==='block'?`<span class="tag">~${dur(e.dur)}</span>`:'',e.price?`<span class="tag warn2">${esc(e.price)}</span>`:''].join('')})).join('');
+      guide:e.guide,src:e.src,
+      tags:[e.season?seasonTag(e):'',e.dates?`<span class="tag lime">${e.dates.map(x=>x.slice(8)+'/'+x.slice(5,7)).join(', ')}</span>`:'',e.start?`<span class="tag">${fmt(e.start)}</span>`:'',e.dur&&e.kind==='block'?`<span class="tag">~${dur(e.dur)}</span>`:'',e.price?`<span class="tag warn2">${esc(e.price)}</span>`:''].join('')})).join('');
     if(state.cat==='compras')html+=`<p class="note" style="font-size:.72rem;color:var(--muted)">Horários de funcionamento e tempo de deslocamento não verificados.</p>`;
   }
   $('items').innerHTML=html||'<p class="tripmeta">Nada encontrado.</p>';
+  $('items').querySelectorAll('.item[data-t="park"]').forEach(el=>{const id=el.dataset.id;if(!PMAP[id])return;
+    const body=el.querySelector('div');body.classList.add('golink');body.title='Ver atrações e informações';
+    body.onclick=()=>{state.cat='atracoes';state.pf=id;state.open=null;state.q='';const sb=document.querySelector('.search input');if(sb)sb.value='';renderCats();renderItems();$('items').scrollTop=0;track('parque_aberto',{parque:PNAME[id]})}});
+  const pa=$('pinfoAdd');if(pa)pa.onclick=()=>{state.cat='parques';state.open='park|'+state.pf;renderCats();renderItems();
+    const el=$('items').querySelector(`.item[data-id="${state.pf}"]`);if(el)el.scrollIntoView({block:'nearest'})};
   const wb=$('items').querySelector('.door .want');if(wb)wb.onclick=()=>openWant('catalogo');
   $('items').querySelectorAll('.item').forEach(el=>{
     const t=el.dataset.t,id=el.dataset.id;
@@ -794,6 +841,8 @@ function suggestTrip(){
       if(show)d.events=[show];else if(['usf','ioa','epic'].includes(p.id)&&!cwUsed){d.events=['citywalk'];cwUsed=true}
       else if(p.id==='ak'&&!springsUsed){d.events=['springs'];springsUsed=true}}
   });
+  if(likes().sport){const games=EVENTS.filter(e=>e.cat==='esporte'&&e.kind==='evening');
+    outer:for(const e of games)for(const d of DAYS){if(!d.events.some(k=>EMAP[k].kind==='evening')&&canAdd('ev',e.id,d).ok){d.events.push(e.id);break outer}}}
   return chosen.length;
 }
 const likes=()=>state.likes||{};
@@ -805,7 +854,8 @@ $('askForm').onsubmit=e=>{e.preventDefault();track('preferencias_aplicadas');
   let msg='';
   if(empty&&(hasLikes()||out.length)){const np=suggestTrip();msg=`Montei uma sugestão com ${np} ${np===1?'parque':'parques'}. Ajuste à vontade.`;track('sugestao_montada',{parques:np,dias:DAYS.length})}
   renderParsed(out,removed,empty);
-  if(lk.sport)toast('Esportes: em Orlando há MLS (Orlando City, fev–out) e NBA (Orlando Magic, out–abr). Jogos nas suas datas ainda não verificados.');
+  if(lk.sport){const g=EVENTS.filter(e=>e.cat==='esporte'&&e.kind!=='info'&&e.kind!=='block'&&DAYS.some(d=>canAdd('ev',e.id,d).ok));
+    toast(g.length?`Esportes nas suas datas: ${g.map(e=>e.name).join(', ')}. Veja na aba Esportes.`:'Nenhuma temporada esportiva nas suas datas; veja a aba Esportes.')}
   else if(msg)toast(msg);
   if(hasLikes()&&state.cat==='parques'){state.cat='atracoes';renderCats()}
   refreshTrip();
@@ -817,6 +867,29 @@ function renderParsed(out,removed,wasEmpty){
     +(!wasEmpty&&hasLikes()?'<button type="button" class="ghost sm" id="sugBtn">Refazer os dias com uma sugestão</button>':'');
   const b=$('sugBtn');if(b)b.onclick=()=>{if(!confirm('Substituir o que você já planejou por uma sugestão montada a partir da descrição?'))return;const np=suggestTrip();track('sugestao_montada',{parques:np,dias:DAYS.length,refeita:'sim'});toast(`Sugestão montada com ${np} parques.`);b.remove();refreshTrip()};
 }
+
+/* ---------- ficha do parque ---------- */
+const seasonTag=e=>`<span class="tag">temporada: ${esc(e.sz)}</span>`;
+const PDESC={
+  mk:'O parque do castelo: os clássicos da Disney, desfiles e fogos à noite. O preferido de quem viaja com crianças pequenas.',
+  epcot:'Tecnologia e o World Showcase, com pavilhões de 11 países em volta do lago. Ótimo para comer e para dias mais tranquilos.',
+  hs:'Star Wars: Galaxy\'s Edge, Toy Story Land e Tower of Terror. Fecha a noite com o Fantasmic!.',
+  ak:'Animais, Pandora (Avatar) e safári. Costuma fechar mais cedo que os outros parques da Disney.',
+  usf:'Filmes e TV: Diagon Alley (Harry Potter), Minions e Simpsons. O Hogwarts Express liga ao Islands of Adventure com ingresso park-to-park.',
+  ioa:'Montanhas-russas fortes, Hogsmeade (Harry Potter), Jurassic World e Marvel.',
+  epic:'O parque mais novo da Universal (2025): Super Nintendo World, Como Treinar o Seu Dragão, os Monstros clássicos e o Ministério da Magia.'};
+function parkInfo(pid){
+  const p=PMAP[pid],as=p.attr.map(a=>ATTR[pid+':'+a.id]);
+  const lands=[...new Set(as.map(a=>a.land).filter(Boolean))];
+  const rides=as.filter(a=>a.kind!=='show').length,shows=as.length-rides,coasters=as.filter(a=>a.coaster).length;
+  const L=LIVE.ok?parkLiveSummary(pid):null,avg=L&&L.waits.length?Math.round(L.waits.reduce((x,y)=>x+y,0)/L.waits.length):null;
+  const days=DAYS.map((d,i)=>d.park===pid?i+1:null).filter(Boolean);
+  return `<div class="pinfo"><div class="pinfo-h"><b>${esc(PNAME[pid])}</b>${days.length?`<span class="tag lime">no seu plano: dia ${days.join(', ')}</span>`:''}</div>
+    <p>${esc(PDESC[pid]||'')}</p>
+    <div class="stats"><span><b>${rides}</b>brinquedos</span><span><b>${shows}</b>shows</span><span><b>${coasters}</b>montanhas-russas</span><span><b>${lands.length}</b>áreas</span></div>
+    ${L&&L.n?`<p class="livep"><i></i>${L.open?`Agora: ${L.open} de ${L.n} abertas${avg!=null?`, fila média de ${avg} min`:''}`:'Fechado neste momento'} <small>(${LIVE.at})</small></p>`:''}
+    <details class="guide"><summary>Áreas do parque</summary><p>${lands.map(esc).join(' · ')}</p></details>
+    ${days.length?'':`<button type="button" class="ghost sm" id="pinfoAdd">Pôr este parque num dia</button>`}</div>`}
 
 /* ---------- porta falsa: guia de compras por marca ---------- */
 const WANT_KEY='mt-eu-quero-marcas';
