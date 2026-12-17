@@ -373,6 +373,18 @@ dialog.setup::backdrop{background:rgba(4,20,26,.45);-webkit-backdrop-filter:blur
 .setup textarea{background:rgba(4,24,31,.45);border:1px solid var(--glass-line);border-radius:12px;padding:10px 12px;color:var(--ink);font:inherit;font-size:.86rem;resize:vertical;min-height:60px}
 .setup .thanks{text-align:center;padding:10px 0}
 .setup .thanks .big{font-size:2.2rem}
+/* convite do guia ao adicionar outlet */
+.nudge{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 18px);transform:translateX(-50%);z-index:21;display:flex;align-items:center;gap:12px;
+  width:min(94vw,520px);padding:12px 12px 12px 14px;border-radius:18px;border:1px solid rgba(207,226,47,.55);
+  background:linear-gradient(135deg,rgba(120,92,30,.92),rgba(52,34,98,.94));-webkit-backdrop-filter:blur(18px) saturate(1.4);backdrop-filter:blur(18px) saturate(1.4);
+  box-shadow:0 12px 34px rgba(0,0,0,.4);animation:nudgeIn .45s var(--ease)}
+.nudge .ic{font-size:1.6rem}
+.nudge div{flex:1;min-width:0}.nudge b{display:block;font-size:.92rem}.nudge small{display:block;font-size:.78rem;opacity:.88;line-height:1.35}
+.nudge .want{border:0;border-radius:12px;padding:10px 14px;font-weight:800;letter-spacing:.04em;background:var(--lime);color:var(--lime-ink);cursor:pointer;white-space:nowrap}
+.nudge .x{border:0;background:transparent;color:var(--ink);font-size:1.2rem;cursor:pointer;padding:4px 6px;opacity:.7}
+@media (max-width:640px){.nudge{gap:9px;padding:10px}.nudge .ic{font-size:1.3rem}.nudge small{font-size:.74rem}.nudge .want{padding:9px 11px;font-size:.8rem}}
+@keyframes nudgeIn{from{opacity:0;transform:translate(-50%,16px)}to{opacity:1;transform:translate(-50%,0)}}
+@media (prefers-reduced-motion:reduce){.nudge{animation:none}}
 /* preferências lidas */
 .parsed span.pos{background:rgba(207,226,47,.16);border-color:rgba(207,226,47,.6);color:var(--ink)}
 .parsed span{background:rgba(255,255,255,.06)}
@@ -471,6 +483,7 @@ dialog.setup::backdrop{background:rgba(4,20,26,.45);-webkit-backdrop-filter:blur
   <button class="btn" type="button" data-c="sim">Aceitar</button>
 </div>
 <div class="toast" id="toast" hidden role="status"></div>
+<div class="nudge glass" id="nudge" hidden role="status"><span class="ic">🛍️</span><div><b>Vai às compras?</b><small>Diga as marcas e a gente mostra em que loja fica cada uma.</small></div><button type="button" class="want" id="nudgeGo">EU QUERO</button><button type="button" class="x" id="nudgeX" aria-label="Fechar">×</button></div>
 <dialog class="setup" id="want" aria-labelledby="wantT">
   <form method="dialog" id="wantForm">
     <div id="wantAsk">
@@ -611,6 +624,7 @@ function add(type,id,i){
   }else{
     const e=EMAP[id];DAYS.forEach(x=>x.events=x.events.filter(k=>k!==id));if(e.parks&&!d.park)d.park=e.parks[0];d.events.push(id);
   }
+  if(type==='ev'&&EMAP[id].cat==='compras')setTimeout(()=>shopNudge(EMAP[id].name),900);
   track('item_adicionado',{tipo:type==='ev'?'programa':type==='attr'?'atracao':'parque',item:type==='park'?PNAME[id]:type==='attr'?ATTR[id].name:EMAP[id].name});
   return true;
 }
@@ -849,6 +863,16 @@ $('wantForm').onsubmit=async e=>{e.preventDefault();
   track('eu_quero_enviado',{recurso:'guia_marcas',marcas:WANT.marcas.length,com_texto:$('bTxt').value.trim()?'sim':'nao'});
   $('wantAsk').hidden=true;$('wantThanks').hidden=false;renderItems();
 };
+
+/* segunda entrada da porta: convite ao adicionar um outlet ou shopping (1 vez por visita, some se já pediu) */
+let nudgeT;
+function shopNudge(loja){
+  if(wantDone())return;try{if(sessionStorage.getItem('mt-nudge-marcas'))return;sessionStorage.setItem('mt-nudge-marcas','1')}catch(e){}
+  const n=$('nudge');n.hidden=false;$('toast').hidden=true;track('eu_quero_convite_visto',{recurso:'guia_marcas',loja});
+  clearTimeout(nudgeT);nudgeT=setTimeout(()=>n.hidden=true,12000);
+}
+$('nudgeGo').onclick=()=>{$('nudge').hidden=true;openWant('outlet_adicionado')};
+$('nudgeX').onclick=()=>{$('nudge').hidden=true;track('eu_quero_convite_fechado',{recurso:'guia_marcas'})};
 
 /* ---------- dia otimizado ---------- */
 const CURVE=[[8,.3],[9,.5],[10,.75],[11,.9],[12,1],[14,1.05],[16,.95],[18,.85],[20,.65],[21,.5],[22,.3]];
