@@ -347,6 +347,12 @@ dialog.setup::backdrop{background:rgba(4,20,26,.45);-webkit-backdrop-filter:blur
 /* aviso de cookies */
 .cookies{position:fixed;left:max(16px,env(safe-area-inset-left));right:max(16px,env(safe-area-inset-right));bottom:calc(16px + env(safe-area-inset-bottom));z-index:30;max-width:560px;margin:0 auto;display:flex;flex-wrap:wrap;align-items:center;gap:12px 16px;padding:14px 16px}
 .cookies p{margin:0;font-size:.86rem;flex:1 1 240px}
+.catalog>*:not(.items){flex-shrink:0}
+/* preferências lidas */
+.parsed span.pos{background:rgba(207,226,47,.16);border-color:rgba(207,226,47,.6);color:var(--ink)}
+.parsed span{background:rgba(255,255,255,.06)}
+.ghost.sm{padding:3px 12px;font-size:.76rem;border-radius:999px}
+.tag.fit{background:var(--lime);color:var(--lime-ink)}
 /* opinião */
 .fb{display:flex;flex-direction:column;gap:10px;padding:14px;margin-top:4px}
 .fb h3{margin:0;font-size:.98rem}
@@ -431,7 +437,7 @@ dialog.setup::backdrop{background:rgba(4,20,26,.45);-webkit-backdrop-filter:blur
     </div>
   </div>
 
-  <p class="foot">Protótipo. Mapas e rotas a pé calculados com dados do OpenStreetMap (© OpenStreetMap contributors, ODbL). Os tempos de fila do roteiro são previsões ilustrativas; os marcados como "agora" são a fila real neste momento em Orlando (fonte: ThemeParks.wiki). Lotação, horários de parque e de shows são ilustrativos. Programação de julho de 2027 ainda não divulgada pelos parques: shows e horários são estimativas. Horários de outlets e deslocamentos não verificados. Projeto independente, sem afiliação com Disney ou Universal.</p>
+  <p class="foot">Protótipo. Mapas e rotas a pé calculados com dados do OpenStreetMap (© OpenStreetMap contributors, ODbL). Os tempos de fila do roteiro são previsões ilustrativas; os marcados como "agora" são a fila real neste momento em Orlando (fonte: ThemeParks.wiki). Lotação, horários de parque e de shows são ilustrativos. A programação de 2027 ainda não foi divulgada pelos parques: shows e horários são estimativas. Horários de outlets e deslocamentos não verificados. Projeto independente, sem afiliação com Disney ou Universal.</p>
 </div>
 <div class="mapbg" id="mapbg" aria-hidden="true"></div>
 <div class="cookies glass" id="cookies" role="dialog" aria-label="Cookies" hidden>
@@ -517,7 +523,7 @@ function readSaved(){try{const v=JSON.parse(localStorage.getItem(KEY)||'null');r
 function loadMine(v){TRIP.mode='minha';TRIP.start=v.start;TRIP.n=v.n;makeDays(v.start,v.n,v.days)}
 function saveTrip(){if(TRIP.mode!=='minha')return;
   try{localStorage.setItem(KEY,JSON.stringify({v:1,start:TRIP.start,n:TRIP.n,days:DAYS.map(d=>({park:d.park,attrs:d.attrs,events:d.events})),
-    prompt:$('prompt').value,excl:state.excl,cap:state.cap,saved:new Date().toISOString()}))}catch(e){toast('Não consegui salvar neste navegador.')}}
+    prompt:$('prompt').value,excl:state.excl,cap:state.cap,likes:state.likes||null,saved:new Date().toISOString()}))}catch(e){toast('Não consegui salvar neste navegador.')}}
 
 const track=(ev,p)=>{try{gtag('event',ev,Object.assign({modo:TRIP.mode},p||{}))}catch(e){}};
 const SAVED0=readSaved();if(SAVED0)loadMine(SAVED0);else loadExample();
@@ -547,7 +553,7 @@ function add(type,id,i){
   if(type==='park'){
     const prev=whereIs('park',id);
     if(d.park!==id){d.attrs=[];d.events=d.events.filter(e=>!EMAP[e].parks);d.park=id;
-      const p=PMAP[id];if(p){d.attrs=p.attr.filter(a=>a.top&&!excluded(a)).slice(0,5).map(a=>id+':'+a.id);toast(`${PNAME[id]} no ${d.label}. Sugeri 5 atrações; ajuste no catálogo.`)}
+      const p=PMAP[id];if(p){d.attrs=p.attr.map(a=>ATTR[id+':'+a.id]).filter(a=>!excluded(a)&&(a.top||fit(a)>0)).sort((x,y)=>fit(y)-fit(x)).slice(0,5).map(a=>a.key);toast(`${PNAME[id]} no ${d.label}. Sugeri 5 atrações; ajuste no catálogo.`)}
       else toast(`${PNAME[id]} no ${d.label}. Mapa e roteiro deste parque ainda não estão no protótipo.`)}
     if(prev>=0&&prev!==i)toast(`${PNAME[id]} também está no Dia ${prev+1}. Tudo bem repetir.`);
   }else if(type==='attr'){
@@ -637,9 +643,11 @@ function renderItems(){
   else if(state.cat==='atracoes'){
     const p=PMAP[state.pf];
     const list=p.attr.map(a=>ATTR[p.id+':'+a.id]).filter(a=>match(a.name)||match(a.land));
-    const top=list.filter(a=>a.top),rest=list.filter(a=>!a.top);
+    const fitL=hasLikes()?list.filter(a=>fit(a)>0).sort((x,y)=>fit(y)-fit(x)):[],inFit=new Set(fitL.map(a=>a.key));
+    const top=list.filter(a=>a.top&&!inFit.has(a.key)),rest=list.filter(a=>!a.top&&!inFit.has(a.key));
     const card=a=>itemCard('attr',a.key,{name:a.name,meta:[a.land,a.kind==='show'?'show':null].filter(Boolean).join(' · '),off:excluded(a),
-      tags:[a.est?'<span class="tag">fila típica curta</span>':`<span class="tag ${peakWait(a)>45?'warn2':''}">pico ~${peakWait(a)} min</span>`,a.coaster?'<span class="tag">montanha-russa</span>':'',a.dark?'<span class="tag">no escuro</span>':'',a.water?'<span class="tag">molha</span>':'',(()=>{const L=liveOf(a);return L?`<span class="tag live"><i></i>agora: ${esc(L.txt)}</span>`:''})()].join('')});
+      tags:[fit(a)>0?'<span class="tag fit">combina com vocês</span>':'',a.est?'<span class="tag">fila típica curta</span>':`<span class="tag ${peakWait(a)>45?'warn2':''}">pico ~${peakWait(a)} min</span>`,a.coaster?'<span class="tag">montanha-russa</span>':'',a.dark?'<span class="tag">no escuro</span>':'',a.water?'<span class="tag">molha</span>':'',(()=>{const L=liveOf(a);return L?`<span class="tag live"><i></i>agora: ${esc(L.txt)}</span>`:''})()].join('')});
+    if(fitL.length)html+=`<p class="group-t">Combina com vocês</p>`+fitL.map(card).join('');
     if(top.length)html+=`<p class="group-t">Mais procuradas</p>`+top.map(card).join('');
     if(rest.length)html+=`<p class="group-t">Outras atrações e shows</p>`+rest.map(card).join('');
   }else{
@@ -661,24 +669,88 @@ function refreshTrip(){renderBoard();renderItems();renderTripbar();saveTrip()}
 $('q').oninput=e=>{state.q=e.target.value;renderItems()};
 
 /* pedido em texto: regras fixas nesta prévia; no produto, uma chamada de IA */
+/* temas e franquias: casados pelo nome da atração e da área */
+const THEMES=[
+  ['pixar','Pixar',/pixar|toy story|slinky|alien swirling|remy|ratatouille|monsters, inc|buzz lightyear|nemo|crush|incredibles|inside out|lightning mcqueen|wall-?e/i],
+  ['hp','Harry Potter',/harry potter|gringotts|hagrid|ministry|hippogriff|ollivander|forbidden journey|diagon|hogsmeade/i],
+  ['sw','Star Wars',/star wars|millennium falcon|star tours|resistance|galaxy.s edge/i],
+  ['marvel','Marvel',/marvel|guardians|hulk|spider|doom|storm force/i],
+  ['nintendo','Nintendo',/nintendo|mario|yoshi|mine-cart/i],
+  ['princesas','princesas',/princess|ariel|belle|frozen|little mermaid|beauty and the beast|tiana|enchanted tales|carrousel|fairytale/i],
+  ['dinos','dinossauros',/jurassic|velocicoaster|raptor|pteranodon|dino/i],
+  ['animais','animais',/safari|gorilla|jungle trek|animal|wildlife/i]];
+const THEME_WORDS={pixar:/pixar|toy story/,hp:/harry potter|potter|bruxo/,sw:/star wars|guerra nas estrelas/,marvel:/marvel|super.?her[oó]i/,nintendo:/nintendo|mario/,
+  princesas:/princesa|frozen/,dinos:/dinossauro|jurassic/,animais:/animais|bichos|safari/};
+const THRILL=/tower of terror|fearfall|mission: space|test track|guardians|rock .n. roller|velocicoaster|hagrid|hulk|mine-cart|stardust|everest|tron|space mountain|dragon|hiccup|monsters unchained|werewolf|flight of passage|rise of the resistance|mummy|gringotts|big thunder|seven dwarfs|slinky/i;
+/* intensas, com altura mínima alta ou muito fortes para crianças pequenas */
+const INTENSE=/velocicoaster|hulk|tower of terror|fearfall|mission: space|guardians|rock .n. roller|stardust|monsters unchained|hagrid|mummy|everest|tron|flight of passage/i;
+/* uma palavra é "negada" se, logo antes dela na mesma frase, há sem/não/medo/evitar... */
+const NEGW=/\b(sem|n[aã]o|nada de|nenhuma?|evit\w*|odi\w*|odei\w*|detest\w*|dispens\w*|medo|pavor|fobia|enjo\w*|passa mal)\b[^,.;!?]*$/;
+function hit(t,re){const m=re.exec(t);if(!m)return 0;return NEGW.test(t.slice(Math.max(0,m.index-40),m.index))?-1:1}
 function parsePrompt(txt){
-  const t=txt.toLowerCase(),out=[],ex={dark:false,water:false,coaster:false};let cap=null;
-  const ad=t.match(/(\w+) adultos?/),kd=t.match(/(\w+) crianças?/);if(ad||kd)out.push({v:[ad&&ad[0],kd&&kd[0]].filter(Boolean).join(' + ')});
+  const t=' '+txt.toLowerCase()+' ',out=[],ex={dark:false,water:false,coaster:false},likes={radical:false,water:false,night:false,sport:false,shop:false,kids:false,themes:[]};let cap=null;
+  if(/\bcasal\b/.test(t))out.push({v:'casal'});
+  if(/crian[cç]|filh[oa]s?\b|beb[eê]|\d+ anos/.test(t))likes.kids=true;
+  const ad=t.match(/(\w+) adultos?/),kd=t.match(/(\w+) crian[cç]as?/);if(ad||kd)out.push({v:[ad&&ad[0],kd&&kd[0]].filter(Boolean).join(' + ')});
   const ag=t.match(/de (\d+) e (\d+) anos/);if(ag)out.push({v:`${ag[1]} e ${ag[2]} anos`});
-  if(/escuro/.test(t)){out.push({v:'sem atrações no escuro',neg:true});ex.dark=true}
-  if(/molhar|molhad/.test(t)){out.push({v:'sem atrações que molham',neg:true});ex.water=true}
-  if(/radica|montanha.russa/.test(t)){out.push({v:'sem montanhas-russas',neg:true});ex.coaster=true}
+  const co=hit(t,/montanhas?[ -]russas?|radica\w*|adrenalina|emo[cç][aã]o forte|brinquedos? fortes?/);
+  if(co<0){out.push({v:'sem montanhas-russas',neg:true});ex.coaster=true}else if(co>0){out.push({v:'curte radical',pos:true});likes.radical=true}
+  const wa=hit(t,/molha\w*|[aá]gua/);if(wa<0){out.push({v:'sem atrações que molham',neg:true});ex.water=true}else if(wa>0&&/molha/.test(t)){out.push({v:'topa se molhar',pos:true});likes.water=true}
+  if(hit(t,/escuro/)<0||/medo de escuro|medo do escuro/.test(t)){out.push({v:'sem atrações no escuro',neg:true});ex.dark=true}
+  THEMES.forEach(([k,l])=>{const h=hit(t,THEME_WORDS[k]);if(h>0){likes.themes.push(k);out.push({v:l,pos:true})}});
+  if(hit(t,/vida noturna|noite|balada|\bbar(es)?\b|fogos|shows? noturnos?/)>0){likes.night=true;out.push({v:'vida noturna',pos:true})}
+  if(hit(t,/esportes?|futebol|basquete|\bjogos?\b/)>0){likes.sport=true;out.push({v:'esportes',pos:true})}
+  if(hit(t,/compras?|outlets?|shopping/)>0){likes.shop=true;out.push({v:'compras',pos:true})}
   const c=t.match(/(\d+)\s*min/);if(c){cap=+c[1];out.push({v:`fila até ${c[1]} min`})}
-  return{out,ex,cap};
+  return{out,ex,cap,likes};
 }
+/* quanto uma atração combina com o que a pessoa disse */
+function fit(a){const L=state.likes;if(!L||excluded(a))return 0;const txt=a.name+' '+(a.land||'');let sc=0;
+  L.themes.forEach(k=>{const th=THEMES.find(x=>x[0]===k);if(th&&th[2].test(txt))sc+=3});
+  if(L.radical&&(a.coaster||THRILL.test(a.name)))sc+=2;
+  if(L.water&&a.water)sc+=1;return sc}
+const hasLikes=()=>{const L=state.likes;return !!L&&(L.radical||L.water||L.night||L.sport||L.shop||L.themes.length>0)};
+/* monta uma viagem inteira a partir dos gostos (regras simples; no produto, IA) */
+function suggestTrip(){
+  const n=DAYS.length,soft=likes().kids&&!likes().radical,rank=a=>fit(a)*10+(a.top?3:0)+a.base/40-(soft?(INTENSE.test(a.name)?8:(a.coaster||THRILL.test(a.name))?1:0):0);
+  const parks=Object.keys(PMAP).map(id=>{const as=PMAP[id].attr.map(a=>ATTR[id+':'+a.id]).filter(a=>!excluded(a));
+    const best=as.slice().sort((x,y)=>rank(y)-rank(x)).slice(0,6);return{id,best,score:best.reduce((s,a)=>s+fit(a),0)+best.filter(a=>a.top).length*.5}})
+    .sort((x,y)=>y.score-x.score);
+  const freeDay=n>=5?Math.floor(n/2):-1,parkDays=Math.min(parks.length,n-(freeDay>=0?1:0));
+  const chosen=parks.slice(0,parkDays);
+  DAYS.forEach(d=>{d.park=null;d.attrs=[];d.events=[]});
+  let k=0,springsUsed=false,cwUsed=false;
+  DAYS.forEach((d,i)=>{
+    if(i===freeDay){d.events=['vineland','lbv'];if(likes().night){d.events.push('springs');springsUsed=true}return}
+    const p=chosen[k++];if(!p)return;
+    d.park=p.id;d.attrs=p.best.map(a=>a.key);
+    if(likes().night){const show={mk:'mk_fogos',epcot:'ep_lagoa',hs:'hs_noite'}[p.id];
+      if(show)d.events=[show];else if(['usf','ioa','epic'].includes(p.id)&&!cwUsed){d.events=['citywalk'];cwUsed=true}
+      else if(p.id==='ak'&&!springsUsed){d.events=['springs'];springsUsed=true}}
+  });
+  return chosen.length;
+}
+const likes=()=>state.likes||{};
 $('prompt').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();$('askForm').requestSubmit()}});
 $('askForm').onsubmit=e=>{e.preventDefault();track('preferencias_aplicadas');
-  const {out,ex,cap}=parsePrompt($('prompt').value);state.excl=ex;state.cap=cap;
+  const {out,ex,cap,likes:lk}=parsePrompt($('prompt').value);state.excl=ex;state.cap=cap;state.likes=lk;
   let removed=0;DAYS.forEach(d=>{const n=d.attrs.length;d.attrs=d.attrs.filter(k=>!excluded(ATTR[k]));removed+=n-d.attrs.length});
-  $('parsed').hidden=false;
-  $('parsed').innerHTML=out.length?out.map(o=>`<span class="${o.neg?'neg':''}">${o.v}</span>`).join('')+`<span>${removed} atraç${removed===1?'ão saiu':'ões saíram'} do plano</span>`:'<span>Não entendi preferências no texto. Cite idades, medos ou limite de fila.</span>';
+  const empty=!DAYS.some(d=>d.park||d.events.length);
+  let msg='';
+  if(empty&&(hasLikes()||out.length)){const np=suggestTrip();msg=`Montei uma sugestão com ${np} ${np===1?'parque':'parques'}. Ajuste à vontade.`;track('sugestao_montada',{parques:np,dias:DAYS.length})}
+  renderParsed(out,removed,empty);
+  if(lk.sport)toast('Esportes: em Orlando há MLS (Orlando City, fev–out) e NBA (Orlando Magic, out–abr). Jogos nas suas datas ainda não verificados.');
+  else if(msg)toast(msg);
+  if(hasLikes()&&state.cat==='parques'){state.cat='atracoes';renderCats()}
   refreshTrip();
 };
+function renderParsed(out,removed,wasEmpty){
+  const box=$('parsed');box.hidden=false;
+  if(!out.length){box.innerHTML='<span>Não entendi preferências no texto. Cite quem vai, idades, o que amam (montanha-russa, Pixar, Harry Potter, vida noturna…), medos ou limite de fila.</span>';return}
+  box.innerHTML=out.map(o=>`<span class="${o.neg?'neg':o.pos?'pos':''}">${esc(o.v)}</span>`).join('')+(removed?`<span>${removed} atraç${removed===1?'ão saiu':'ões saíram'} do plano</span>`:'')
+    +(!wasEmpty&&hasLikes()?'<button type="button" class="ghost sm" id="sugBtn">Refazer os dias com uma sugestão</button>':'');
+  const b=$('sugBtn');if(b)b.onclick=()=>{if(!confirm('Substituir o que você já planejou por uma sugestão montada a partir da descrição?'))return;const np=suggestTrip();track('sugestao_montada',{parques:np,dias:DAYS.length,refeita:'sim'});toast(`Sugestão montada com ${np} parques.`);b.remove();refreshTrip()};
+}
 
 /* ---------- dia otimizado ---------- */
 const CURVE=[[8,.3],[9,.5],[10,.75],[11,.9],[12,1],[14,1.05],[16,.95],[18,.85],[20,.65],[21,.5],[22,.3]];
@@ -893,7 +965,7 @@ function liveRefresh(){
   else{
     const avg=s.waits.length?Math.round(s.waits.reduce((x,y)=>x+y,0)/s.waits.length):null;
     $('liveNote').hidden=false;
-    $('liveNote').innerHTML=`<i></i><b>${LIVE.stale?`Última leitura em Orlando (${LIVE.at})`:`Agora em Orlando (${LIVE.at})`}:</b> ${s.open?`${s.open} de ${s.n} ${A.length?'atrações do seu dia':'atrações do parque'} abertas${avg!=null?`, fila média de ${avg} min`:''}`:'parque fechado neste momento'}. <span>Os horários do roteiro são previsão para julho de 2027.</span>`;
+    $('liveNote').innerHTML=`<i></i><b>${LIVE.stale?`Última leitura em Orlando (${LIVE.at})`:`Agora em Orlando (${LIVE.at})`}:</b> ${s.open?`${s.open} de ${s.n} ${A.length?'atrações do seu dia':'atrações do parque'} abertas${avg!=null?`, fila média de ${avg} min`:''}`:'parque fechado neste momento'}. <span>Os horários do roteiro são uma previsão ilustrativa.</span>`;
   }
   $('liveBtn').setAttribute('aria-pressed',!!state.live);$('sliderRow').classList.toggle('is-live',!!state.live);
   renderCards();renderMap();
@@ -952,7 +1024,7 @@ function tripAction(a){
   else if(a==='apagar'){if(!confirm('Apagar a sua viagem deste navegador? Não dá para desfazer.'))return;
     track('viagem_apagada');try{localStorage.removeItem(KEY)}catch(e){}loadExample();openTrip();toast('Viagem apagada.')}
 }
-function applySaved(v){if(v.excl)state.excl=v.excl;state.cap=v.cap??null;if(typeof v.prompt==='string')$('prompt').value=v.prompt}
+function applySaved(v){if(v.excl)state.excl=v.excl;state.cap=v.cap??null;state.likes=v.likes||null;if(typeof v.prompt==='string')$('prompt').value=v.prompt}
 let setupEdit=false;
 function openSetup(edit){setupEdit=edit;const min=todayOrlando();$('sDate').min=min;
   $('sDate').value=edit?TRIP.start:'';$('sDays').value=edit?TRIP.n:7;
@@ -969,10 +1041,11 @@ $('sCancel').onclick=()=>$('setup').close();
 $('setupForm').onsubmit=e=>{e.preventDefault();if(!setupSum())return;const {d,n}=setupVals();
   track(setupEdit?'datas_alteradas':'viagem_criada',{modo:'minha',dias:n,antecedencia_dias:Math.round((Date.parse(d)-Date.parse(todayOrlando()))/864e5)});
   if(setupEdit){const keep=DAYS.map(x=>({park:x.park,attrs:x.attrs,events:x.events}));TRIP.start=d;TRIP.n=n;makeDays(d,n,keep)}
-  else{TRIP.mode='minha';TRIP.start=d;TRIP.n=n;makeDays(d,n);state.excl={dark:false,water:false,coaster:false};state.cap=null;$('prompt').value='';$('parsed').hidden=true}
+  else{TRIP.mode='minha';TRIP.start=d;TRIP.n=n;makeDays(d,n);state.excl={dark:false,water:false,coaster:false};state.cap=null;state.likes=null;$('prompt').value='';$('parsed').hidden=true}
   TRIP.mode='minha';$('setup').close();openTrip();$('board').scrollTo({left:0});
   toast(setupEdit?'Datas atualizadas.':'Viagem criada. Comece escolhendo o parque de cada dia no catálogo.')};
 if(SAVED0)applySaved(SAVED0);renderCats();openTrip();
+if(SAVED0&&SAVED0.prompt){const r0=parsePrompt(SAVED0.prompt);if(r0.out.length)renderParsed(r0.out,0,true)}
 if(SAVED0)track('viagem_retomada',{dias:SAVED0.n,dias_planejados:DAYS.filter(d=>d.park||d.events.length).length});
 (function(){const box=$('cookies');let v=null;try{v=localStorage.getItem('mt-consent')}catch(e){}
   if(!v)box.hidden=false;
